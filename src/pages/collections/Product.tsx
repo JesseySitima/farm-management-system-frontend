@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import {
   Package,
@@ -42,8 +43,10 @@ const Products = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Products
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Manage the shared catalogue of farm products.
           </p>
         </div>
@@ -52,7 +55,7 @@ const Products = () => {
           <button
             onClick={fetchProducts}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -88,13 +91,15 @@ const Products = () => {
         />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white">
-        <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <div className="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               Product Catalogue
             </h2>
-            <p className="text-sm text-gray-500">All registered products.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              All registered products.
+            </p>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -108,14 +113,14 @@ const Products = () => {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search products..."
-                className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-green-600 sm:w-56"
+                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 sm:w-56 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 outline-none focus:border-green-600"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -125,18 +130,20 @@ const Products = () => {
         </div>
 
         {error ? (
-          <div className="m-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+          <div className="m-5 rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
             {error}
           </div>
         ) : loading ? (
-          <div className="py-12 text-center text-sm text-gray-500">
+          <div className="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
             Loading products...
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="py-12 text-center">
-            <Package size={32} className="mx-auto mb-3 text-gray-400" />
-            <p className="font-medium text-gray-700">No products found</p>
-            <p className="mt-1 text-sm text-gray-500">
+            <Package size={32} className="mx-auto mb-3 text-gray-400 dark:text-gray-500" />
+            <p className="font-medium text-gray-700 dark:text-gray-300">
+              No products found
+            </p>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Try changing your search or status filter.
             </p>
           </div>
@@ -144,7 +151,7 @@ const Products = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
+                <tr className="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-800 dark:text-gray-400">
                   <th className="px-5 py-3 font-medium">Product Code</th>
                   <th className="px-5 py-3 font-medium">Product Name</th>
                   <th className="px-5 py-3 font-medium">Unit of Measure</th>
@@ -153,20 +160,25 @@ const Products = () => {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {filteredProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-gray-50">
-                    <td className="px-5 py-4 font-medium text-gray-900">
+                  <tr
+                    key={product.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                  >
+                    <td className="px-5 py-4 font-medium text-gray-900 dark:text-gray-100">
                       {product.product_code}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-900">{product.name}</td>
+                    <td className="px-5 py-4 text-gray-900 dark:text-gray-100">
+                      {product.name}
+                    </td>
 
-                    <td className="px-5 py-4 text-gray-600">
+                    <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
                       {product.unit_of_measure}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-600">
+                    <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
                       {product.description || "—"}
                     </td>
 
@@ -174,8 +186,8 @@ const Products = () => {
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                           product.is_active
-                            ? "bg-green-50 text-green-700"
-                            : "bg-gray-100 text-gray-600"
+                            ? "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                            : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                         }`}
                       >
                         {product.is_active ? "Active" : "Inactive"}
@@ -185,21 +197,22 @@ const Products = () => {
                 ))}
               </tbody>
             </table>
-            {showCreateModal && (
-              <CreateProductModal
-                onClose={() => setShowCreateModal(false)}
-                onSuccess={fetchProducts}
-              />
-            )}
           </div>
         )}
 
         {!loading && !error && filteredProducts.length > 0 && (
-          <div className="border-t border-gray-200 px-5 py-3 text-sm text-gray-500">
+          <div className="border-t border-gray-200 px-5 py-3 text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
             Showing {filteredProducts.length} of {products.length} products
           </div>
         )}
       </div>
+
+      {showCreateModal && (
+        <CreateProductModal
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={fetchProducts}
+        />
+      )}
     </div>
   );
 };
@@ -213,13 +226,17 @@ const SummaryCard = ({
   value: number;
   icon: React.ReactNode;
 }) => (
-  <div className="rounded-xl border border-gray-200 bg-white p-5">
+  <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
     <div className="flex items-center justify-between">
-      <p className="text-sm font-medium text-gray-500">{title}</p>
-      <div className="rounded-lg bg-green-50 p-2 text-green-700">{icon}</div>
+      <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+        {title}
+      </p>
+      <div className="rounded-lg bg-green-50 p-2 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+        {icon}
+      </div>
     </div>
 
-    <p className="mt-3 text-2xl font-bold text-gray-900">
+    <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100">
       {value.toLocaleString("en-MW")}
     </p>
   </div>

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import RegisterFlockModal from "./components/CreateFlockModal";
 import { useLivestockFlocks } from "../../hooks/useLivestockFlocks";
@@ -57,13 +58,17 @@ const Flocks = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* Page heading */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Livestock Flocks</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Livestock Flocks
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Manage poultry and other flock-managed livestock.
           </p>
         </div>
+
         <button
           type="button"
           onClick={() => setShowRegisterModal(true)}
@@ -74,23 +79,26 @@ const Flocks = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* Statistics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.label}
-              className="bg-white rounded-xl border border-gray-200 p-5"
+              className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">{stat.label}</p>
-                <div className="rounded-lg bg-green-50 p-2">
-                  <Icon size={19} className="text-green-700" />
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {stat.label}
+                </p>
+                <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
+                  <Icon size={19} className="text-green-700 dark:text-green-400" />
                 </div>
               </div>
 
-              <p className="text-2xl font-bold text-gray-900 mt-3">
+              <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100">
                 {loading ? "—" : stat.value.toLocaleString()}
               </p>
             </div>
@@ -98,11 +106,14 @@ const Flocks = () => {
         })}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="flex items-center justify-between p-5 border-b border-gray-200">
+      {/* Flocks table */}
+      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800">
           <div>
-            <h2 className="font-semibold text-gray-900">Registered Flocks</h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+              Registered Flocks
+            </h2>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               All flock-managed livestock across your farms.
             </p>
           </div>
@@ -111,41 +122,41 @@ const Flocks = () => {
             type="button"
             onClick={fetchFlocks}
             disabled={loading}
-            className="text-sm font-medium text-green-700 hover:text-green-800 disabled:opacity-50"
+            className="text-sm font-medium text-green-700 hover:text-green-800 disabled:opacity-50 dark:text-green-400 dark:hover:text-green-300"
           >
             Refresh
           </button>
         </div>
 
         {loading ? (
-          <div className="p-10 text-center text-sm text-gray-500">
+          <div className="p-10 text-center text-sm text-gray-500 dark:text-gray-400">
             Loading livestock flocks...
           </div>
         ) : error ? (
           <div className="p-10 text-center">
-            <p className="text-sm text-red-600">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             <button
               type="button"
               onClick={fetchFlocks}
-              className="mt-3 text-sm font-medium text-green-700 hover:underline"
+              className="mt-3 text-sm font-medium text-green-700 hover:underline dark:text-green-400"
             >
               Try again
             </button>
           </div>
         ) : flocks.length === 0 ? (
           <div className="p-10 text-center">
-            <Beef size={32} className="mx-auto text-gray-300" />
-            <p className="mt-3 text-sm font-medium text-gray-700">
+            <Beef size={32} className="mx-auto text-gray-300 dark:text-gray-600" />
+            <p className="mt-3 text-sm font-medium text-gray-700 dark:text-gray-300">
               No livestock flocks registered yet.
             </p>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Register your first flock to get started.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 text-gray-500">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
                 <tr>
                   <th className="px-5 py-3 font-medium">Flock Code</th>
                   <th className="px-5 py-3 font-medium">Species</th>
@@ -160,42 +171,45 @@ const Flocks = () => {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {flocks.map((flock) => (
-                  <tr key={flock.id} className="hover:bg-gray-50">
-                    <td className="px-5 py-4 font-medium text-gray-900">
+                  <tr
+                    key={flock.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                  >
+                    <td className="px-5 py-4 font-medium text-gray-900 dark:text-gray-100">
                       {flock.flock_code}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.species?.name || "—"}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.farms?.name || "—"}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.breed || "—"}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.purpose || "—"}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.total_quantity.toLocaleString()}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.male_quantity.toLocaleString()}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.female_quantity.toLocaleString()}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-700">
+                    <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {flock.date_established
                         ? new Date(flock.date_established).toLocaleDateString()
                         : "—"}
@@ -205,8 +219,8 @@ const Flocks = () => {
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                           flock.status === "active"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-600"
+                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                            : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                         }`}
                       >
                         {flock.status}
@@ -219,6 +233,8 @@ const Flocks = () => {
           </div>
         )}
       </div>
+
+      {/* Register Flock Modal */}
       {showRegisterModal && (
         <RegisterFlockModal
           onClose={() => setShowRegisterModal(false)}

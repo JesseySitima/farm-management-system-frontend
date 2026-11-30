@@ -103,20 +103,26 @@ function RegisterLivestockModal({
   }
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500 dark:focus:ring-green-900/40'
+
+  const labelClass =
+    'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
+
+  const sectionHeadingClass =
+    'mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100'
 
   const dataLoading = farmsLoading || speciesLoading
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-900">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               Register Animal
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Register an individual animal under one of your farms.
             </p>
           </div>
@@ -125,7 +131,7 @@ function RegisterLivestockModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50 dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             <X size={20} />
           </button>
@@ -133,20 +139,20 @@ function RegisterLivestockModal({
 
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
           {dataLoading ? (
-            <div className="py-8 text-center text-sm text-gray-500">
+            <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
               Loading farms and species...
             </div>
           ) : (
             <>
               {/* Basic information */}
               <div>
-                <h3 className="mb-4 text-sm font-semibold text-gray-900">
+                <h3 className={sectionHeadingClass}>
                   Basic Information
                 </h3>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Farm <span className="text-red-500">*</span>
                     </label>
 
@@ -167,7 +173,7 @@ function RegisterLivestockModal({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Species <span className="text-red-500">*</span>
                     </label>
 
@@ -188,7 +194,7 @@ function RegisterLivestockModal({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Animal Code <span className="text-red-500">*</span>
                     </label>
 
@@ -204,7 +210,7 @@ function RegisterLivestockModal({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Breed
                     </label>
 
@@ -219,7 +225,7 @@ function RegisterLivestockModal({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Sex
                     </label>
 
@@ -238,14 +244,14 @@ function RegisterLivestockModal({
               </div>
 
               {/* Dates and acquisition */}
-              <div className="border-t border-gray-100 pt-5">
-                <h3 className="mb-4 text-sm font-semibold text-gray-900">
+              <div className="border-t border-gray-100 pt-5 dark:border-gray-800">
+                <h3 className={sectionHeadingClass}>
                   Birth and Acquisition Details
                 </h3>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Date of Birth
                     </label>
 
@@ -259,7 +265,7 @@ function RegisterLivestockModal({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Acquisition Date
                     </label>
 
@@ -273,7 +279,7 @@ function RegisterLivestockModal({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Acquisition Type
                     </label>
 
@@ -295,8 +301,8 @@ function RegisterLivestockModal({
               </div>
 
               {/* Notes */}
-              <div className="border-t border-gray-100 pt-5">
-                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+              <div className="border-t border-gray-100 pt-5 dark:border-gray-800">
+                <label className={labelClass}>
                   Notes
                 </label>
 
@@ -311,12 +317,12 @@ function RegisterLivestockModal({
               </div>
 
               {/* Actions */}
-              <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
+              <div className="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={submitting}
-                  className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>
@@ -342,13 +348,13 @@ function RegisterLivestockModal({
           {!dataLoading && (
             <>
               {activeFarms.length === 0 && (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-red-600 dark:text-red-400">
                   No active farms are available. Register or activate a farm first.
                 </p>
               )}
 
               {individualSpecies.length === 0 && (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-red-600 dark:text-red-400">
                   No active individual-managed species are available. Register one first.
                 </p>
               )}

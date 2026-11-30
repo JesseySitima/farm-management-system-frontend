@@ -122,23 +122,23 @@ const CreateInventoryItemModal = ({
       onClick={saving ? undefined : onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[90vh] overflow-y-auto
-          rounded-xl bg-white shadow-xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto
+          rounded-xl bg-white shadow-xl dark:bg-gray-900"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between
-          border-b border-gray-200 p-5">
+          border-b border-gray-200 p-5 dark:border-gray-800">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-green-50 p-2">
-              <Package size={21} className="text-green-700" />
+            <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
+              <Package size={21} className="text-green-700 dark:text-green-400" />
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Add Inventory Item
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Register a new item in your inventory.
               </p>
             </div>
@@ -149,7 +149,7 @@ const CreateInventoryItemModal = ({
             onClick={onClose}
             disabled={saving}
             className="text-gray-400 hover:text-gray-600
-              disabled:opacity-50"
+              disabled:opacity-50 dark:hover:text-gray-200"
           >
             <X size={21} />
           </button>
@@ -160,7 +160,7 @@ const CreateInventoryItemModal = ({
           <div className="space-y-5 p-5">
             <div>
               <label className="mb-1.5 block text-sm
-                font-medium text-gray-700">
+                font-medium text-gray-700 dark:text-gray-300">
                 Item Name <span className="text-red-500">*</span>
               </label>
 
@@ -173,15 +173,18 @@ const CreateInventoryItemModal = ({
                 required
                 disabled={saving}
                 className="w-full rounded-lg border border-gray-300
-                  px-3 py-2.5 text-sm outline-none
-                  focus:border-green-600 focus:ring-2
-                  focus:ring-green-100 disabled:bg-gray-50"
+                  bg-white px-3 py-2.5 text-sm text-gray-900 outline-none
+                  placeholder:text-gray-400 focus:border-green-600
+                  focus:ring-2 focus:ring-green-100 disabled:bg-gray-50
+                  dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
+                  dark:placeholder:text-gray-500 dark:focus:ring-green-900/40
+                  dark:disabled:bg-gray-800"
               />
             </div>
 
             <div>
               <label className="mb-1.5 block text-sm
-                font-medium text-gray-700">
+                font-medium text-gray-700 dark:text-gray-300">
                 Category <span className="text-red-500">*</span>
               </label>
 
@@ -191,9 +194,11 @@ const CreateInventoryItemModal = ({
                 required
                 disabled={saving || loadingCategories || !!categoryError}
                 className="w-full rounded-lg border border-gray-300
-                  bg-white px-3 py-2.5 text-sm outline-none
-                  focus:border-green-600 focus:ring-2
-                  focus:ring-green-100 disabled:bg-gray-50"
+                  bg-white px-3 py-2.5 text-sm text-gray-900 outline-none
+                  focus:border-green-600 focus:ring-2 focus:ring-green-100
+                  disabled:bg-gray-50 dark:border-gray-700 dark:bg-gray-800
+                  dark:text-gray-100 dark:focus:ring-green-900/40
+                  dark:disabled:bg-gray-800"
               >
                 <option value="">
                   {loadingCategories
@@ -209,7 +214,7 @@ const CreateInventoryItemModal = ({
               </select>
 
               {categoryError && (
-                <p className="mt-1.5 text-xs text-red-600">
+                <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
                   {categoryError}
                 </p>
               )}
@@ -217,7 +222,7 @@ const CreateInventoryItemModal = ({
               {!loadingCategories &&
                 !categoryError &&
                 categories.length === 0 && (
-                  <p className="mt-1.5 text-xs text-amber-600">
+                  <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
                     No active categories available. Please create an
                     inventory category first.
                   </p>
@@ -227,7 +232,7 @@ const CreateInventoryItemModal = ({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-sm
-                  font-medium text-gray-700">
+                  font-medium text-gray-700 dark:text-gray-300">
                   Unit of Measure <span className="text-red-500">*</span>
                 </label>
 
@@ -240,15 +245,18 @@ const CreateInventoryItemModal = ({
                   required
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300
-                    px-3 py-2.5 text-sm outline-none
-                    focus:border-green-600 focus:ring-2
-                    focus:ring-green-100 disabled:bg-gray-50"
+                    bg-white px-3 py-2.5 text-sm text-gray-900 outline-none
+                    placeholder:text-gray-400 focus:border-green-600
+                    focus:ring-2 focus:ring-green-100 disabled:bg-gray-50
+                    dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
+                    dark:placeholder:text-gray-500 dark:focus:ring-green-900/40
+                    dark:disabled:bg-gray-800"
                 />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-sm
-                  font-medium text-gray-700">
+                  font-medium text-gray-700 dark:text-gray-300">
                   Minimum Stock Level
                 </label>
 
@@ -263,11 +271,14 @@ const CreateInventoryItemModal = ({
                   placeholder="e.g. 50"
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300
-                    px-3 py-2.5 text-sm outline-none
-                    focus:border-green-600 focus:ring-2
-                    focus:ring-green-100 disabled:bg-gray-50"
+                    bg-white px-3 py-2.5 text-sm text-gray-900 outline-none
+                    placeholder:text-gray-400 focus:border-green-600
+                    focus:ring-2 focus:ring-green-100 disabled:bg-gray-50
+                    dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
+                    dark:placeholder:text-gray-500 dark:focus:ring-green-900/40
+                    dark:disabled:bg-gray-800"
                 />
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Optional stock threshold for this item.
                 </p>
               </div>
@@ -275,7 +286,7 @@ const CreateInventoryItemModal = ({
 
             <div>
               <label className="mb-1.5 block text-sm
-                font-medium text-gray-700">
+                font-medium text-gray-700 dark:text-gray-300">
                 Description
               </label>
 
@@ -287,22 +298,24 @@ const CreateInventoryItemModal = ({
                 maxLength={500}
                 disabled={saving}
                 className="w-full resize-none rounded-lg
-                  border border-gray-300 px-3 py-2.5
-                  text-sm outline-none focus:border-green-600
-                  focus:ring-2 focus:ring-green-100
-                  disabled:bg-gray-50"
+                  border border-gray-300 bg-white px-3 py-2.5
+                  text-sm text-gray-900 outline-none placeholder:text-gray-400
+                  focus:border-green-600 focus:ring-2 focus:ring-green-100
+                  disabled:bg-gray-50 dark:border-gray-700 dark:bg-gray-800
+                  dark:text-gray-100 dark:placeholder:text-gray-500
+                  dark:focus:ring-green-900/40 dark:disabled:bg-gray-800"
               />
             </div>
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               The inventory item code will be generated automatically.
             </p>
           </div>
 
           {/* Footer */}
           <div className="flex justify-end gap-3
-            border-t border-gray-200 bg-gray-50
-            rounded-b-xl px-5 py-4">
+            rounded-b-xl border-t border-gray-200 bg-gray-50
+            px-5 py-4 dark:border-gray-800 dark:bg-gray-800/50">
             <button
               type="button"
               onClick={onClose}
@@ -310,7 +323,8 @@ const CreateInventoryItemModal = ({
               className="rounded-lg border border-gray-300
                 bg-white px-4 py-2.5 text-sm font-medium
                 text-gray-700 hover:bg-gray-50
-                disabled:opacity-50"
+                disabled:opacity-50 dark:border-gray-700
+                dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               Cancel
             </button>

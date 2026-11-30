@@ -104,24 +104,24 @@ const IssueStockModal = ({
   }
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:ring-green-900/40'
 
   const labelClass =
-    'mb-1.5 block text-sm font-medium text-gray-700'
+    'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-900">
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-orange-50 p-2 text-orange-600">
+            <div className="rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400">
               <PackageMinus size={21} />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Issue Stock
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Record stock issued from a farm's inventory.
               </p>
             </div>
@@ -131,7 +131,7 @@ const IssueStockModal = ({
             type="button"
             onClick={onClose}
             disabled={issuing}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             <X size={20} />
           </button>
@@ -190,15 +190,15 @@ const IssueStockModal = ({
             </div>
 
             {farmId && inventoryItemId && (
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <p className="text-sm font-medium text-blue-800">
+              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/30">
+                <p className="text-sm font-medium text-blue-800 dark:text-blue-300">
                   Available Stock
                 </p>
-                <p className="mt-1 text-xl font-bold text-blue-900">
+                <p className="mt-1 text-xl font-bold text-blue-900 dark:text-blue-200">
                   {availableStock.toLocaleString()} {selectedItem?.unit_of_measure}
                 </p>
                 {!selectedBalance && (
-                  <p className="mt-1 text-xs text-blue-700">
+                  <p className="mt-1 text-xs text-blue-700 dark:text-blue-400">
                     No stock balance is recorded for this item at the selected farm.
                   </p>
                 )}
@@ -221,7 +221,7 @@ const IssueStockModal = ({
                   className={inputClass}
                 />
                 {quantity && parsedQuantity > availableStock && (
-                  <p className="mt-1 text-xs text-red-600">
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                     Quantity exceeds available stock.
                   </p>
                 )}
@@ -281,12 +281,12 @@ const IssueStockModal = ({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+          <div className="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-800 dark:bg-gray-800/70">
             <button
               type="button"
               onClick={onClose}
               disabled={issuing}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               Cancel
             </button>

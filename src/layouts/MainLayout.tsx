@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 
@@ -29,8 +30,11 @@ import {
   ArrowLeftRight,
   ChevronDown,
   ChevronRight,
+  Sun,
+  Moon,
 } from "lucide-react";
 
+import { useTheme } from "../context/ThemeContext";
 import { navigationByRole } from "../config/navigation";
 import type { UserRole } from "../types/auth";
 
@@ -62,6 +66,8 @@ function MainLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const { theme, toggleTheme } = useTheme();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
@@ -78,13 +84,14 @@ function MainLayout() {
   );
 
   // Automatically expand the active page's section
-  // whenever the user navigates to another page
   useEffect(() => {
     setExpandedSection(activeItem?.section ?? null);
   }, [location.pathname, role]);
 
   const handleSectionToggle = (section: string) => {
-    setExpandedSection((current) => (current === section ? null : section));
+    setExpandedSection((current) =>
+      current === section ? null : section,
+    );
   };
 
   const handleLogout = () => {
@@ -94,56 +101,91 @@ function MainLayout() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gray-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+
       {/* Header */}
       <header
-        className="h-16 shrink-0 bg-white border-b
-        border-gray-200 flex items-center justify-between
-        px-5 z-30"
+        className="h-16 shrink-0 bg-white dark:bg-gray-900
+        border-b border-gray-200 dark:border-gray-800
+        flex items-center justify-between px-5 z-30"
       >
         <div className="flex items-center gap-3">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="md:hidden text-gray-600"
+            className="md:hidden text-gray-600 dark:text-gray-300
+            hover:text-gray-900 dark:hover:text-white transition"
           >
             {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          <div className="flex items-center gap-2 text-green-800">
+          <div className="flex items-center gap-2 text-green-800 dark:text-green-400">
             <Sprout size={28} />
-            <span className="font-bold text-lg">Farm Management</span>
+            <span className="font-bold text-lg">
+              Farm Management
+            </span>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
+
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleTheme}
+            title={
+              theme === "light"
+                ? "Switch to dark mode"
+                : "Switch to light mode"
+            }
+            aria-label={
+              theme === "light"
+                ? "Switch to dark mode"
+                : "Switch to light mode"
+            }
+            className="p-2 rounded-lg text-gray-600 dark:text-gray-300
+            hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          >
+            {theme === "light" ? (
+              <Moon size={20} />
+            ) : (
+              <Sun size={20} />
+            )}
+          </button>
+
+          {/* User Information */}
           <div className="hidden sm:block text-right">
-            <p className="text-sm font-semibold text-gray-800">
+            <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
               {user.first_name} {user.last_name}
             </p>
 
-            <p className="text-xs text-gray-500">{user.role_name}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {user.role_name}
+            </p>
           </div>
 
+          {/* Logout */}
           <button
             onClick={handleLogout}
             title="Logout"
             className="flex items-center gap-2 text-gray-600
-              hover:text-red-600 transition"
+            dark:text-gray-300 hover:text-red-600
+            dark:hover:text-red-400 transition"
           >
             <LogOut size={19} />
-
-            <span className="hidden sm:block text-sm">Logout</span>
+            <span className="hidden sm:block text-sm">
+              Logout
+            </span>
           </button>
         </div>
       </header>
 
-      {/* Application body */}
+      {/* Application Body */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        {/* Mobile overlay */}
+
+        {/* Mobile Overlay */}
         {sidebarOpen && (
           <div
             className="fixed inset-0 top-16 bottom-14
-              bg-black/30 z-20 md:hidden"
+            bg-black/30 z-20 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -151,7 +193,8 @@ function MainLayout() {
         {/* Sidebar */}
         <aside
           className={`
-            w-64 shrink-0 bg-white border-r border-gray-200
+            w-64 shrink-0 bg-white dark:bg-gray-900
+            border-r border-gray-200 dark:border-gray-800
             flex flex-col p-4 overflow-y-auto
             fixed md:static top-16 bottom-14 z-20
             transition-transform duration-200
@@ -174,16 +217,18 @@ function MainLayout() {
 
               return (
                 <div key={item.path}>
-                  {/* Section heading */}
+
+                  {/* Section Heading */}
                   {showSectionHeading && item.section && (
                     <button
                       type="button"
                       onClick={() => handleSectionToggle(item.section!)}
                       className="w-full flex items-center
-                        justify-between px-3 py-2 mb-1
-                        text-xs font-semibold text-gray-400
-                        uppercase tracking-wider
-                        hover:text-green-800 transition"
+                      justify-between px-3 py-2 mb-1
+                      text-xs font-semibold text-gray-400
+                      dark:text-gray-500 uppercase tracking-wider
+                      hover:text-green-800 dark:hover:text-green-400
+                      transition"
                     >
                       <span>{item.section}</span>
 
@@ -195,7 +240,7 @@ function MainLayout() {
                     </button>
                   )}
 
-                  {/* Navigation link */}
+                  {/* Navigation Link */}
                   {(!item.section || isExpanded) && (
                     <NavLink
                       to={item.path}
@@ -206,8 +251,8 @@ function MainLayout() {
                         rounded-lg text-sm font-medium transition
                         ${
                           isActive
-                            ? "bg-green-50 text-green-800"
-                            : "text-gray-600 hover:bg-gray-50"
+                            ? "bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-400"
+                            : "text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                         }`
                       }
                     >
@@ -221,24 +266,25 @@ function MainLayout() {
           </nav>
         </aside>
 
-        {/* Scrollable page content */}
+        {/* Scrollable Page Content */}
         <main
           className="flex-1 min-w-0 min-h-0
-          overflow-y-auto p-5 md:p-8"
+          overflow-y-auto p-5 md:p-8
+          bg-gray-50 dark:bg-gray-950"
         >
           <Outlet />
         </main>
       </div>
 
-      {/* Fixed footer */}
+      {/* Fixed Footer */}
       <footer
-        className="h-14 shrink-0 bg-white
-        border-t border-gray-200 px-6 flex
-        items-center justify-center z-30"
+        className="h-14 shrink-0 bg-white dark:bg-gray-900
+        border-t border-gray-200 dark:border-gray-800
+        px-6 flex items-center justify-center z-30"
       >
-        <p className="text-xs text-gray-500">
-          © {new Date().getFullYear()} Farm Management System. All rights
-          reserved.
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          © {new Date().getFullYear()} Farm Management System.
+          All rights reserved.
         </p>
       </footer>
     </div>

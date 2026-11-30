@@ -103,24 +103,24 @@ const StockAdjustmentModal = ({
   }
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:ring-green-900/40'
 
   const labelClass =
-    'mb-1.5 block text-sm font-medium text-gray-700'
+    'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-900">
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-purple-50 p-2 text-purple-600">
+            <div className="rounded-lg bg-purple-50 p-2 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
               <SlidersHorizontal size={21} />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Stock Adjustment
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Correct a farm's inventory balance.
               </p>
             </div>
@@ -130,7 +130,7 @@ const StockAdjustmentModal = ({
             type="button"
             onClick={onClose}
             disabled={adjusting}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             <X size={20} />
           </button>
@@ -189,15 +189,15 @@ const StockAdjustmentModal = ({
             </div>
 
             {farmId && inventoryItemId && (
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <p className="text-sm font-medium text-blue-800">
+              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900/50 dark:bg-blue-950/40">
+                <p className="text-sm font-medium text-blue-800 dark:text-blue-300">
                   Current Stock
                 </p>
-                <p className="mt-1 text-xl font-bold text-blue-900">
+                <p className="mt-1 text-xl font-bold text-blue-900 dark:text-blue-200">
                   {availableStock.toLocaleString()} {selectedItem?.unit_of_measure}
                 </p>
                 {!selectedBalance && (
-                  <p className="mt-1 text-xs text-blue-700">
+                  <p className="mt-1 text-xs text-blue-700 dark:text-blue-400">
                     No stock balance is recorded for this item at the selected farm.
                   </p>
                 )}
@@ -215,8 +215,8 @@ const StockAdjustmentModal = ({
                   onClick={() => setDirection('increase')}
                   className={`rounded-lg border px-4 py-3 text-sm font-medium ${
                     direction === 'increase'
-                      ? 'border-green-600 bg-green-50 text-green-700'
-                      : 'border-gray-300 text-gray-600 hover:bg-gray-50'
+                      ? 'border-green-600 bg-green-50 text-green-700 dark:border-green-500 dark:bg-green-900/30 dark:text-green-400'
+                      : 'border-gray-300 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
                   }`}
                 >
                   Increase Stock
@@ -227,8 +227,8 @@ const StockAdjustmentModal = ({
                   onClick={() => setDirection('decrease')}
                   className={`rounded-lg border px-4 py-3 text-sm font-medium ${
                     direction === 'decrease'
-                      ? 'border-red-600 bg-red-50 text-red-700'
-                      : 'border-gray-300 text-gray-600 hover:bg-gray-50'
+                      ? 'border-red-600 bg-red-50 text-red-700 dark:border-red-500 dark:bg-red-900/30 dark:text-red-400'
+                      : 'border-gray-300 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
                   }`}
                 >
                   Decrease Stock
@@ -255,7 +255,7 @@ const StockAdjustmentModal = ({
                 {direction === 'decrease' &&
                   quantity &&
                   parsedQuantity > availableStock && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                       Quantity exceeds current stock.
                     </p>
                   )}
@@ -287,18 +287,18 @@ const StockAdjustmentModal = ({
                 placeholder="Explain why this stock adjustment is necessary..."
                 className={inputClass}
               />
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 This reason will be recorded in the stock adjustment history.
               </p>
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
+          <div className="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-800 dark:bg-gray-800/50">
             <button
               type="button"
               onClick={onClose}
               disabled={adjusting}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               Cancel
             </button>

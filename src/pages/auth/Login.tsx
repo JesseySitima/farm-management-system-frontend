@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Eye, EyeOff, Sprout } from "lucide-react";
 import { login } from "../../services/auth";
@@ -36,7 +37,7 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-white">
+    <div className="flex min-h-screen bg-white dark:bg-gray-950">
       {/* Left section */}
       <div
         className="hidden lg:flex lg:w-1/2 bg-green-900
@@ -54,7 +55,7 @@ function Login() {
             Managing better.
           </h1>
 
-          <p className="mt-6 text-green-100 text-lg leading-relaxed">
+          <p className="mt-6 text-lg leading-relaxed text-green-100">
             Manage your farm operations, monitor activities and make better
             decisions from one place.
           </p>
@@ -64,20 +65,22 @@ function Login() {
       </div>
 
       {/* Right section */}
-      <div className="flex-1 flex items-center justify-center p-6">
+      <div className="flex flex-1 items-center justify-center bg-white p-6 dark:bg-gray-950">
         <div className="w-full max-w-md">
           <div
-            className="lg:hidden flex items-center gap-2 mb-10
-            text-green-800"
+            className="mb-10 flex items-center gap-2
+            text-green-800 dark:text-green-500 lg:hidden"
           >
             <Sprout size={28} />
             <span className="text-xl font-bold">Farm Management</span>
           </div>
 
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-900">Welcome back</h2>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+              Welcome back
+            </h2>
 
-            <p className="mt-2 text-gray-500">
+            <p className="mt-2 text-gray-500 dark:text-gray-400">
               Sign in to access your farm management system.
             </p>
           </div>
@@ -85,8 +88,8 @@ function Login() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
-                className="block text-sm font-medium
-                text-gray-700 mb-2"
+                className="mb-2 block text-sm font-medium
+                text-gray-700 dark:text-gray-300"
               >
                 Email address
               </label>
@@ -98,16 +101,20 @@ function Login() {
                 placeholder="name@example.com"
                 required
                 className="w-full rounded-lg border border-gray-300
-                  px-4 py-3 outline-none transition
+                  bg-white px-4 py-3 text-gray-900 outline-none transition
+                  placeholder:text-gray-400
                   focus:border-green-700 focus:ring-2
-                  focus:ring-green-100"
+                  focus:ring-green-100
+                  dark:border-gray-700 dark:bg-gray-900
+                  dark:text-gray-100 dark:placeholder:text-gray-500
+                  dark:focus:border-green-500 dark:focus:ring-green-900/40"
               />
             </div>
 
             <div>
               <label
-                className="block text-sm font-medium
-                text-gray-700 mb-2"
+                className="mb-2 block text-sm font-medium
+                text-gray-700 dark:text-gray-300"
               >
                 Password
               </label>
@@ -120,14 +127,21 @@ function Login() {
                   placeholder="Enter your password"
                   required
                   className="w-full rounded-lg border border-gray-300
-                    px-4 py-3 pr-12 outline-none transition
+                    bg-white px-4 py-3 pr-12 text-gray-900 outline-none
+                    transition placeholder:text-gray-400
                     focus:border-green-700 focus:ring-2
-                    focus:ring-green-100"
+                    focus:ring-green-100
+                    dark:border-gray-700 dark:bg-gray-900
+                    dark:text-gray-100 dark:placeholder:text-gray-500
+                    dark:focus:border-green-500 dark:focus:ring-green-900/40"
                 />
+
                 {error && (
                   <div
-                    className="rounded-lg bg-red-50 border border-red-200
-                                px-4 py-3 text-sm text-red-700"
+                    className="mt-3 rounded-lg border border-red-200
+                      bg-red-50 px-4 py-3 text-sm text-red-700
+                      dark:border-red-900/50 dark:bg-red-950/40
+                      dark:text-red-400"
                   >
                     {error}
                   </div>
@@ -137,7 +151,9 @@ function Login() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2
-                    -translate-y-1/2 text-gray-500"
+                    -translate-y-1/2 text-gray-500
+                    hover:text-gray-700 dark:text-gray-400
+                    dark:hover:text-gray-200"
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
@@ -149,14 +165,15 @@ function Login() {
               disabled={loading}
               className="w-full rounded-lg bg-green-800 py-3
                 font-semibold text-white transition
-                hover:bg-green-900 disabled:opacity-60
-                disabled:cursor-not-allowed"
+                hover:bg-green-900 disabled:cursor-not-allowed
+                disabled:opacity-60 dark:bg-green-700
+                dark:hover:bg-green-600"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <p className="mt-10 text-center text-sm text-gray-400">
+          <p className="mt-10 text-center text-sm text-gray-400 dark:text-gray-500">
             © {new Date().getFullYear()} Farm Management System. All rights
             reserved.
           </p>

@@ -121,15 +121,22 @@ const RegisterFlockModal = ({
     }
   }
 
+  const inputClass =
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500'
+
+  const labelClass =
+    'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 p-5">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-900">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               Register Livestock Flock
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Add a new flock to one of your farms.
             </p>
           </div>
@@ -138,21 +145,21 @@ const RegisterFlockModal = ({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             <X size={20} />
           </button>
         </div>
 
         {dataLoading ? (
-          <div className="flex items-center justify-center gap-2 p-10 text-sm text-gray-500">
+          <div className="flex items-center justify-center gap-2 p-10 text-sm text-gray-500 dark:text-gray-400">
             <Loader2 size={18} className="animate-spin" />
             Loading farms and species...
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5 p-5">
             {activeFarms.length === 0 || flockSpecies.length === 0 ? (
-              <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+              <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
                 {activeFarms.length === 0 &&
                   'No active farms are available. Please activate or create a farm first.'}
                 {activeFarms.length > 0 &&
@@ -163,7 +170,7 @@ const RegisterFlockModal = ({
               <>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Farm *
                     </label>
                     <select
@@ -171,7 +178,7 @@ const RegisterFlockModal = ({
                       value={formData.farm_id}
                       onChange={handleChange}
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     >
                       <option value="">Select farm</option>
                       {activeFarms.map((farm) => (
@@ -183,7 +190,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Species *
                     </label>
                     <select
@@ -191,7 +198,7 @@ const RegisterFlockModal = ({
                       value={formData.species_id}
                       onChange={handleChange}
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     >
                       <option value="">Select species</option>
                       {flockSpecies.map((item) => (
@@ -203,7 +210,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Flock Code *
                     </label>
                     <input
@@ -212,12 +219,12 @@ const RegisterFlockModal = ({
                       onChange={handleChange}
                       placeholder="e.g. CHICKEN-001"
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Breed
                     </label>
                     <input
@@ -225,12 +232,12 @@ const RegisterFlockModal = ({
                       value={formData.breed}
                       onChange={handleChange}
                       placeholder="e.g. Sasso"
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Total Quantity *
                     </label>
                     <input
@@ -242,19 +249,19 @@ const RegisterFlockModal = ({
                       step="1"
                       placeholder="e.g. 200"
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Purpose
                     </label>
                     <select
                       name="purpose"
                       value={formData.purpose}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     >
                       <option value="">Select purpose</option>
                       <option value="Layers">Layers</option>
@@ -267,7 +274,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Male Quantity
                     </label>
                     <input
@@ -278,12 +285,12 @@ const RegisterFlockModal = ({
                       min="0"
                       step="1"
                       placeholder="e.g. 80"
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Female Quantity
                     </label>
                     <input
@@ -294,12 +301,12 @@ const RegisterFlockModal = ({
                       min="0"
                       step="1"
                       placeholder="e.g. 120"
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Date Established
                     </label>
                     <input
@@ -307,13 +314,13 @@ const RegisterFlockModal = ({
                       name="date_established"
                       value={formData.date_established}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  <label className={labelClass}>
                     Notes
                   </label>
                   <textarea
@@ -322,18 +329,19 @@ const RegisterFlockModal = ({
                     onChange={handleChange}
                     rows={3}
                     placeholder="Additional information about this flock..."
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                    className={inputClass}
                   />
                 </div>
               </>
             )}
 
-            <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">
+            {/* Actions */}
+            <div className="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
               >
                 Cancel
               </button>

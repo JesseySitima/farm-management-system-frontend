@@ -116,19 +116,22 @@ const CreateProductCollectionModal = ({
   }
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500 dark:focus:ring-green-900/30'
 
-  const labelClass = 'mb-1.5 block text-sm font-medium text-gray-700'
+  const labelClass =
+    'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-900">
+
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               Record Product Collection
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Capture products collected from your livestock.
             </p>
           </div>
@@ -136,7 +139,7 @@ const CreateProductCollectionModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
           >
             <X size={20} />
           </button>
@@ -179,13 +182,14 @@ const CreateProductCollectionModal = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-gray-200 p-4">
-            <h3 className="mb-3 text-sm font-semibold text-gray-900">
+          {/* Collection Source */}
+          <div className="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+            <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
               Collection Source
             </h3>
 
             <div className="mb-4 flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                 <input
                   type="radio"
                   name="sourceType"
@@ -200,7 +204,7 @@ const CreateProductCollectionModal = ({
                 Livestock flock
               </label>
 
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                 <input
                   type="radio"
                   name="sourceType"
@@ -225,7 +229,7 @@ const CreateProductCollectionModal = ({
               value={sourceId}
               onChange={(e) => setSourceId(e.target.value)}
               disabled={!farmId}
-              className={inputClass}
+              className={`${inputClass} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:disabled:bg-gray-900 dark:disabled:text-gray-600`}
             >
               <option value="">
                 {!farmId
@@ -252,13 +256,14 @@ const CreateProductCollectionModal = ({
               ((sourceType === 'flock' && availableFlocks.length === 0) ||
                 (sourceType === 'individual' &&
                   availableLivestock.length === 0)) && (
-                <p className="mt-2 text-xs text-amber-600">
+                <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
                   No active {sourceType === 'flock' ? 'flocks' : 'animals'} found
                   for this farm.
                 </p>
               )}
           </div>
 
+          {/* Collection Details */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={labelClass}>Collection Date *</label>
@@ -313,6 +318,7 @@ const CreateProductCollectionModal = ({
             </div>
           </div>
 
+          {/* Notes */}
           <div>
             <label className={labelClass}>Notes</label>
             <textarea
@@ -324,12 +330,13 @@ const CreateProductCollectionModal = ({
             />
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">
+          {/* Footer */}
+          <div className="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               Cancel
             </button>

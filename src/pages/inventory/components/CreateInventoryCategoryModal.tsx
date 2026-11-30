@@ -60,24 +60,24 @@ const CreateInventoryCategoryModal = ({
       onClick={saving ? undefined : onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl bg-white shadow-xl"
+        className="w-full max-w-lg rounded-xl bg-white shadow-xl dark:bg-gray-900"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Modal header */}
         <div className="flex items-center justify-between
-          border-b border-gray-200 p-5">
+          border-b border-gray-200 p-5 dark:border-gray-800">
 
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-green-50 p-2">
-              <Tags size={21} className="text-green-700" />
+            <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
+              <Tags size={21} className="text-green-700 dark:text-green-400" />
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Add Inventory Category
               </h2>
 
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Create a new inventory category.
               </p>
             </div>
@@ -88,7 +88,7 @@ const CreateInventoryCategoryModal = ({
             onClick={onClose}
             disabled={saving}
             className="text-gray-400 hover:text-gray-600
-              disabled:opacity-50"
+              disabled:opacity-50 dark:hover:text-gray-200"
           >
             <X size={21} />
           </button>
@@ -100,7 +100,7 @@ const CreateInventoryCategoryModal = ({
 
             <div>
               <label className="mb-1.5 block text-sm
-                font-medium text-gray-700">
+                font-medium text-gray-700 dark:text-gray-300">
                 Category Name <span className="text-red-500">*</span>
               </label>
 
@@ -113,15 +113,18 @@ const CreateInventoryCategoryModal = ({
                 required
                 disabled={saving}
                 className="w-full rounded-lg border border-gray-300
-                  px-3 py-2.5 text-sm outline-none
-                  focus:border-green-600 focus:ring-2
-                  focus:ring-green-100 disabled:bg-gray-50"
+                  bg-white px-3 py-2.5 text-sm text-gray-900 outline-none
+                  placeholder:text-gray-400 focus:border-green-600
+                  focus:ring-2 focus:ring-green-100 disabled:bg-gray-50
+                  dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
+                  dark:placeholder:text-gray-500 dark:focus:ring-green-900/40
+                  dark:disabled:bg-gray-800"
               />
             </div>
 
             <div>
               <label className="mb-1.5 block text-sm
-                font-medium text-gray-700">
+                font-medium text-gray-700 dark:text-gray-300">
                 Description
               </label>
 
@@ -133,13 +136,15 @@ const CreateInventoryCategoryModal = ({
                 maxLength={500}
                 disabled={saving}
                 className="w-full resize-none rounded-lg
-                  border border-gray-300 px-3 py-2.5
-                  text-sm outline-none focus:border-green-600
-                  focus:ring-2 focus:ring-green-100
-                  disabled:bg-gray-50"
+                  border border-gray-300 bg-white px-3 py-2.5
+                  text-sm text-gray-900 outline-none placeholder:text-gray-400
+                  focus:border-green-600 focus:ring-2 focus:ring-green-100
+                  disabled:bg-gray-50 dark:border-gray-700 dark:bg-gray-800
+                  dark:text-gray-100 dark:placeholder:text-gray-500
+                  dark:focus:ring-green-900/40 dark:disabled:bg-gray-800"
               />
 
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
                 Optional. Maximum 500 characters.
               </p>
             </div>
@@ -148,8 +153,8 @@ const CreateInventoryCategoryModal = ({
 
           {/* Modal footer */}
           <div className="flex justify-end gap-3
-            border-t border-gray-200 bg-gray-50
-            rounded-b-xl px-5 py-4">
+            rounded-b-xl border-t border-gray-200 bg-gray-50
+            px-5 py-4 dark:border-gray-800 dark:bg-gray-800/50">
 
             <button
               type="button"
@@ -158,7 +163,8 @@ const CreateInventoryCategoryModal = ({
               className="rounded-lg border border-gray-300
                 bg-white px-4 py-2.5 text-sm font-medium
                 text-gray-700 hover:bg-gray-50
-                disabled:opacity-50"
+                disabled:opacity-50 dark:border-gray-700
+                dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               Cancel
             </button>

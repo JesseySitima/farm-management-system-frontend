@@ -1,3 +1,4 @@
+
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -95,16 +96,26 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100";
+    "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500 dark:focus:ring-green-900/40";
+
+  const labelClass =
+    "mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300";
+
+  const sectionHeadingClass =
+    "mb-3 text-sm font-semibold text-gray-800 dark:text-gray-200";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-900">
+
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Edit Farm</h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              Edit Farm
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Update the information for {farm.name}.
             </p>
           </div>
@@ -113,24 +124,26 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+
           {/* Basic Information */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+            <h3 className={sectionHeadingClass}>
               Basic Information
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Farm Name *
                 </label>
+
                 <input
                   type="text"
                   name="name"
@@ -142,9 +155,10 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Farm Code *
                 </label>
+
                 <input
                   type="text"
                   name="farm_code"
@@ -156,9 +170,10 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Description
                 </label>
+
                 <textarea
                   name="description"
                   value={formData.description}
@@ -172,15 +187,16 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
 
           {/* Location */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+            <h3 className={sectionHeadingClass}>
               Location Information
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Physical Location *
                 </label>
+
                 <input
                   type="text"
                   name="location"
@@ -190,8 +206,9 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
                   required
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Region
                 </label>
 
@@ -210,8 +227,9 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
                   ))}
                 </select>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   District
                 </label>
 
@@ -220,7 +238,7 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
                   value={formData.district}
                   onChange={handleChange}
                   disabled={!formData.region}
-                  className={`${inputClass} disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                  className={`${inputClass} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500`}
                 >
                   <option value="">Select district</option>
 
@@ -236,15 +254,16 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
 
           {/* Farm Size */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+            <h3 className={sectionHeadingClass}>
               Farm Size
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Size
                 </label>
+
                 <input
                   type="number"
                   name="size"
@@ -257,9 +276,10 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Size Unit
                 </label>
+
                 <select
                   name="size_unit"
                   value={formData.size_unit}
@@ -276,15 +296,16 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
 
           {/* Contact Information */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+            <h3 className={sectionHeadingClass}>
               Contact Information
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Contact Person
                 </label>
+
                 <input
                   type="text"
                   name="contact_person"
@@ -295,9 +316,10 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Phone Number
                 </label>
+
                 <input
                   type="tel"
                   name="phone"
@@ -308,9 +330,10 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className={labelClass}>
                   Email Address
                 </label>
+
                 <input
                   type="email"
                   name="email"
@@ -323,12 +346,12 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
+          <div className="flex justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-800">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               Cancel
             </button>
@@ -339,9 +362,11 @@ function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
               className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50"
             >
               {submitting && <Loader2 size={16} className="animate-spin" />}
+
               {submitting ? "Saving Changes..." : "Save Changes"}
             </button>
           </div>
+
         </form>
       </div>
     </div>

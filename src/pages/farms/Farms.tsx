@@ -88,8 +88,6 @@ function FarmsPage() {
         response?: { data?: { message?: string } }
       }
 
-      // The service hook may expose the backend error through the API.
-      // Show a clear fallback if no message is available.
       console.error('Farm status update failed:', err)
       window.alert(
         apiError.response?.data?.message ||
@@ -106,15 +104,15 @@ function FarmsPage() {
       {/* PAGE HEADING */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="mb-2 text-sm font-medium text-green-700">
+          <p className="mb-2 text-sm font-medium text-green-700 dark:text-green-400">
             Farm Administration
           </p>
 
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             Farms
           </h1>
 
-          <p className="mt-1 text-gray-500">
+          <p className="mt-1 text-gray-500 dark:text-gray-400">
             Manage registered farms and their information.
           </p>
         </div>
@@ -131,46 +129,52 @@ function FarmsPage() {
       {/* STATISTICS */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Total Farms</p>
-              <h3 className="mt-2 text-2xl font-bold text-gray-900">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Total Farms
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-gray-900 dark:text-gray-100">
                 {totalFarms}
               </h3>
             </div>
 
-            <div className="rounded-lg bg-blue-100 p-3 text-blue-700">
+            <div className="rounded-lg bg-blue-100 p-3 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
               <Building2 size={22} />
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Active Farms</p>
-              <h3 className="mt-2 text-2xl font-bold text-green-700">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Active Farms
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-green-700 dark:text-green-400">
                 {activeFarms}
               </h3>
             </div>
 
-            <div className="rounded-lg bg-green-100 p-3 text-green-700">
+            <div className="rounded-lg bg-green-100 p-3 text-green-700 dark:bg-green-900/30 dark:text-green-400">
               <CheckCircle size={22} />
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Inactive Farms</p>
-              <h3 className="mt-2 text-2xl font-bold text-red-600">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Inactive Farms
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
                 {inactiveFarms}
               </h3>
             </div>
 
-            <div className="rounded-lg bg-red-100 p-3 text-red-600">
+            <div className="rounded-lg bg-red-100 p-3 text-red-600 dark:bg-red-900/30 dark:text-red-400">
               <XCircle size={22} />
             </div>
           </div>
@@ -179,7 +183,7 @@ function FarmsPage() {
       </div>
 
       {/* SEARCH AND FILTER */}
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row dark:border-gray-800 dark:bg-gray-900">
 
         <div className="relative flex-1">
           <Search
@@ -192,19 +196,19 @@ function FarmsPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by farm name, code, location or district..."
-            className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+            className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500 dark:focus:ring-green-900/40"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <Filter size={18} className="text-gray-500" />
+          <Filter size={18} className="text-gray-500 dark:text-gray-400" />
 
           <select
             value={statusFilter}
             onChange={(e) =>
               setStatusFilter(e.target.value as FarmStatus)
             }
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-green-600"
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-green-500"
           >
             <option value="all">All Farms</option>
             <option value="active">Active Farms</option>
@@ -215,7 +219,7 @@ function FarmsPage() {
         <button
           onClick={() => fetchFarms()}
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Refresh
@@ -224,43 +228,43 @@ function FarmsPage() {
       </div>
 
       {/* FARMS TABLE */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
 
-        <div className="border-b border-gray-200 px-5 py-4">
-          <h2 className="font-semibold text-gray-900">
+        <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100">
             Registered Farms
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Showing {filteredFarms.length} of {farms.length} farms
           </p>
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-3 py-16 text-gray-500">
+          <div className="flex items-center justify-center gap-3 py-16 text-gray-500 dark:text-gray-400">
             <RefreshCw size={20} className="animate-spin" />
             Loading farms...
           </div>
         ) : error ? (
           <div className="py-12 text-center">
-            <p className="text-sm text-red-600">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
 
             <button
               onClick={() => fetchFarms()}
-              className="mt-3 text-sm font-medium text-green-700 hover:underline"
+              className="mt-3 text-sm font-medium text-green-700 hover:underline dark:text-green-400"
             >
               Try again
             </button>
           </div>
         ) : filteredFarms.length === 0 ? (
           <div className="py-16 text-center">
-            <Building2 size={36} className="mx-auto text-gray-300" />
+            <Building2 size={36} className="mx-auto text-gray-300 dark:text-gray-600" />
 
-            <h3 className="mt-3 font-medium text-gray-800">
+            <h3 className="mt-3 font-medium text-gray-800 dark:text-gray-200">
               No farms found
             </h3>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               {searchTerm
                 ? 'Try changing your search term.'
                 : 'Start by registering your first farm.'}
@@ -270,64 +274,67 @@ function FarmsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left">
 
-              <thead className="bg-gray-50">
+              <thead className="bg-gray-50 dark:bg-gray-800">
                 <tr>
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Farm Name
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Farm Code
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Location
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     District
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Size
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Status
                   </th>
 
-                  <th className="px-5 py-3 text-right text-xs font-semibold uppercase text-gray-500">
+                  <th className="px-5 py-3 text-right text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Actions
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {filteredFarms.map((farm) => (
-                  <tr key={farm.id} className="hover:bg-gray-50">
+                  <tr
+                    key={farm.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                  >
 
                     <td className="px-5 py-4">
-                      <div className="font-medium text-gray-900">
+                      <div className="font-medium text-gray-900 dark:text-gray-100">
                         {farm.name}
                       </div>
                     </td>
 
-                    <td className="px-5 py-4 text-sm text-gray-600">
+                    <td className="px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
                       {farm.farm_code}
                     </td>
 
                     <td className="px-5 py-4">
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <MapPin size={15} className="text-gray-400" />
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        <MapPin size={15} className="text-gray-400 dark:text-gray-500" />
                         {farm.location}
                       </div>
                     </td>
 
-                    <td className="px-5 py-4 text-sm text-gray-600">
+                    <td className="px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
                       {farm.district || '—'}
                     </td>
 
-                    <td className="px-5 py-4 text-sm text-gray-600">
+                    <td className="px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
                       {farm.size
                         ? `${farm.size} ${farm.size_unit || ''}`
                         : '—'}
@@ -337,8 +344,8 @@ function FarmsPage() {
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-medium ${
                           farm.is_active
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-red-100 text-red-700'
+                            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                            : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                         }`}
                       >
                         {farm.is_active ? 'Active' : 'Inactive'}
@@ -351,7 +358,7 @@ function FarmsPage() {
                         <button
                           title="View farm"
                           onClick={() => setViewFarm(farm)}
-                          className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
+                          className="rounded-lg p-2 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30"
                         >
                           <Eye size={17} />
                         </button>
@@ -359,7 +366,7 @@ function FarmsPage() {
                         <button
                           title="Edit farm"
                           onClick={() => setSelectedFarm(farm)}
-                          className="rounded-lg p-2 text-gray-600 hover:bg-gray-100"
+                          className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                         >
                           <Pencil size={17} />
                         </button>
@@ -373,7 +380,7 @@ function FarmsPage() {
                                 action: 'deactivate',
                               })
                             }
-                            className="rounded-lg p-2 text-red-600 hover:bg-red-50"
+                            className="rounded-lg p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
                           >
                             <XCircle size={17} />
                           </button>
@@ -386,7 +393,7 @@ function FarmsPage() {
                                 action: 'reactivate',
                               })
                             }
-                            className="rounded-lg p-2 text-green-700 hover:bg-green-50"
+                            className="rounded-lg p-2 text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/30"
                           >
                             <RefreshCw size={17} />
                           </button>
