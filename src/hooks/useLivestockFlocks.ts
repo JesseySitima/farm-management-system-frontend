@@ -1,8 +1,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
+
 import {
   getLivestockFlocks,
+  createLivestockFlock,
+  updateLivestockFlock,
+  deleteLivestockFlock,
   type LivestockFlock,
+  type CreateLivestockFlockData,
+  type UpdateLivestockFlockData,
 } from '../services/livestockFlocks'
 
 export const useLivestockFlocks = () => {
@@ -10,6 +16,7 @@ export const useLivestockFlocks = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  // FETCH ALL FLOCKS
   const fetchFlocks = useCallback(async () => {
     try {
       setLoading(true)
@@ -24,6 +31,38 @@ export const useLivestockFlocks = () => {
     }
   }, [])
 
+  // CREATE FLOCK
+  const addFlock = async (
+    flockData: CreateLivestockFlockData
+  ) => {
+    const newFlock = await createLivestockFlock(flockData)
+
+    await fetchFlocks()
+
+    return newFlock
+  }
+
+  // UPDATE FLOCK
+  const editFlock = async (
+    id: string,
+    flockData: UpdateLivestockFlockData
+  ) => {
+    const updatedFlock = await updateLivestockFlock(id, flockData)
+
+    await fetchFlocks()
+
+    return updatedFlock
+  }
+
+  // DELETE FLOCK
+  const removeFlock = async (id: string) => {
+    const response = await deleteLivestockFlock(id)
+
+    await fetchFlocks()
+
+    return response
+  }
+
   useEffect(() => {
     fetchFlocks()
   }, [fetchFlocks])
@@ -33,5 +72,8 @@ export const useLivestockFlocks = () => {
     loading,
     error,
     fetchFlocks,
+    addFlock,
+    editFlock,
+    removeFlock,
   }
 }

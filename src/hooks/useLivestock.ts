@@ -1,13 +1,25 @@
 
 import { useCallback, useEffect, useState } from 'react'
-import { getLivestock } from '../services/livestock'
-import type { Livestock } from '../services/livestock'
+
+import {
+  getLivestock,
+  registerLivestock,
+  updateLivestock,
+  deleteLivestock,
+} from '../services/livestock'
+
+import type {
+  Livestock,
+  RegisterLivestockData,
+  UpdateLivestockData,
+} from '../services/livestock'
 
 export const useLivestock = () => {
   const [livestock, setLivestock] = useState<Livestock[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  // FETCH LIVESTOCK
   const fetchLivestock = useCallback(async () => {
     try {
       setLoading(true)
@@ -34,6 +46,36 @@ export const useLivestock = () => {
     }
   }, [])
 
+  // CREATE LIVESTOCK
+  const createLivestock = async (
+    livestockData: RegisterLivestockData
+  ) => {
+    const livestock = await registerLivestock(livestockData)
+
+    await fetchLivestock()
+
+    return livestock
+  }
+
+  // UPDATE LIVESTOCK
+  const editLivestock = async (
+    id: string,
+    livestockData: UpdateLivestockData
+  ) => {
+    const livestock = await updateLivestock(id, livestockData)
+
+    await fetchLivestock()
+
+    return livestock
+  }
+
+  // DELETE LIVESTOCK
+  const removeLivestock = async (id: string) => {
+    await deleteLivestock(id)
+
+    await fetchLivestock()
+  }
+
   useEffect(() => {
     fetchLivestock()
   }, [fetchLivestock])
@@ -43,5 +85,8 @@ export const useLivestock = () => {
     loading,
     error,
     fetchLivestock,
+    createLivestock,
+    editLivestock,
+    removeLivestock,
   }
 }

@@ -4,8 +4,6 @@ import {
   Building2,
   MapPin,
   Plus,
-  Pencil,
-  Eye,
   Search,
   CheckCircle,
   XCircle,
@@ -20,6 +18,7 @@ import CreateFarmModal from './components/CreateFarmModal'
 import EditFarmModal from './components/EditFarmModal'
 import ViewFarmModal from './components/ViewFarmModal'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import TableActions from '../../components/TableActions'
 
 function FarmsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -89,6 +88,7 @@ function FarmsPage() {
       }
 
       console.error('Farm status update failed:', err)
+
       window.alert(
         apiError.response?.data?.message ||
         'Unable to update the farm status.'
@@ -118,6 +118,7 @@ function FarmsPage() {
         </div>
 
         <button
+          type="button"
           onClick={() => setShowCreateModal(true)}
           className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-800"
         >
@@ -135,6 +136,7 @@ function FarmsPage() {
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Total Farms
               </p>
+
               <h3 className="mt-2 text-2xl font-bold text-gray-900 dark:text-gray-100">
                 {totalFarms}
               </h3>
@@ -152,6 +154,7 @@ function FarmsPage() {
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Active Farms
               </p>
+
               <h3 className="mt-2 text-2xl font-bold text-green-700 dark:text-green-400">
                 {activeFarms}
               </h3>
@@ -169,6 +172,7 @@ function FarmsPage() {
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Inactive Farms
               </p>
+
               <h3 className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
                 {inactiveFarms}
               </h3>
@@ -217,6 +221,7 @@ function FarmsPage() {
         </div>
 
         <button
+          type="button"
           onClick={() => fetchFarms()}
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
@@ -247,9 +252,12 @@ function FarmsPage() {
           </div>
         ) : error ? (
           <div className="py-12 text-center">
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
 
             <button
+              type="button"
               onClick={() => fetchFarms()}
               className="mt-3 text-sm font-medium text-green-700 hover:underline dark:text-green-400"
             >
@@ -258,7 +266,10 @@ function FarmsPage() {
           </div>
         ) : filteredFarms.length === 0 ? (
           <div className="py-16 text-center">
-            <Building2 size={36} className="mx-auto text-gray-300 dark:text-gray-600" />
+            <Building2
+              size={36}
+              className="mx-auto text-gray-300 dark:text-gray-600"
+            />
 
             <h3 className="mt-3 font-medium text-gray-800 dark:text-gray-200">
               No farms found
@@ -312,7 +323,6 @@ function FarmsPage() {
                     key={farm.id}
                     className="hover:bg-gray-50 dark:hover:bg-gray-800/60"
                   >
-
                     <td className="px-5 py-4">
                       <div className="font-medium text-gray-900 dark:text-gray-100">
                         {farm.name}
@@ -325,7 +335,10 @@ function FarmsPage() {
 
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                        <MapPin size={15} className="text-gray-400 dark:text-gray-500" />
+                        <MapPin
+                          size={15}
+                          className="text-gray-400 dark:text-gray-500"
+                        />
                         {farm.location}
                       </div>
                     </td>
@@ -353,55 +366,45 @@ function FarmsPage() {
                     </td>
 
                     <td className="px-5 py-4">
-                      <div className="flex justify-end gap-1">
-
-                        <button
-                          title="View farm"
-                          onClick={() => setViewFarm(farm)}
-                          className="rounded-lg p-2 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30"
-                        >
-                          <Eye size={17} />
-                        </button>
-
-                        <button
-                          title="Edit farm"
-                          onClick={() => setSelectedFarm(farm)}
-                          className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                        >
-                          <Pencil size={17} />
-                        </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <TableActions
+                          onView={() => setViewFarm(farm)}
+                          onEdit={() => setSelectedFarm(farm)}
+                        />
 
                         {farm.is_active ? (
                           <button
+                            type="button"
                             title="Deactivate farm"
+                            aria-label="Deactivate farm"
                             onClick={() =>
                               setConfirmAction({
                                 farm,
                                 action: 'deactivate',
                               })
                             }
-                            className="rounded-lg p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
+                            className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
                           >
                             <XCircle size={17} />
                           </button>
                         ) : (
                           <button
+                            type="button"
                             title="Reactivate farm"
+                            aria-label="Reactivate farm"
                             onClick={() =>
                               setConfirmAction({
                                 farm,
                                 action: 'reactivate',
                               })
                             }
-                            className="rounded-lg p-2 text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/30"
+                            className="rounded-lg p-2 text-green-700 transition-colors hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/30"
                           >
                             <RefreshCw size={17} />
                           </button>
                         )}
-
                       </div>
                     </td>
-
                   </tr>
                 ))}
               </tbody>

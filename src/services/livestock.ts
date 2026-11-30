@@ -8,6 +8,8 @@ export interface LivestockSpecies {
   management_type: 'individual' | 'flock'
 }
 
+export type LivestockStatus = 'active' | 'inactive' | 'all'
+
 export interface Livestock {
   id: string
   farm_id: string
@@ -25,12 +27,6 @@ export interface Livestock {
   species: LivestockSpecies
 }
 
-interface LivestockResponse {
-  success: boolean
-  message: string
-  data: Livestock[]
-}
-
 export interface RegisterLivestockData {
   farm_id: string
   species_id: string
@@ -43,24 +39,74 @@ export interface RegisterLivestockData {
   notes?: string
 }
 
-interface RegisterLivestockResponse {
+export type UpdateLivestockData = Partial<RegisterLivestockData>
+
+interface LivestockResponse {
   success: boolean
   message: string
-  data?: Livestock
+  data: Livestock[]
 }
 
+interface SingleLivestockResponse {
+  success: boolean
+  message: string
+  data: Livestock
+}
+
+interface DeleteLivestockResponse {
+  success: boolean
+  message: string
+}
+
+// GET ALL LIVESTOCK
 export const getLivestock = async (): Promise<Livestock[]> => {
   const response = await api.get<LivestockResponse>('/livestock')
 
   return response.data.data
 }
 
+// GET LIVESTOCK BY ID
+export const getLivestockById = async (
+  id: string
+): Promise<Livestock> => {
+  const response = await api.get<SingleLivestockResponse>(
+    `/livestock/${id}`
+  )
+
+  return response.data.data
+}
+
+// REGISTER LIVESTOCK
 export const registerLivestock = async (
   livestockData: RegisterLivestockData
-): Promise<RegisterLivestockResponse> => {
-  const response = await api.post<RegisterLivestockResponse>(
+): Promise<Livestock> => {
+  const response = await api.post<SingleLivestockResponse>(
     '/livestock',
     livestockData
+  )
+
+  return response.data.data
+}
+
+// UPDATE LIVESTOCK
+export const updateLivestock = async (
+  id: string,
+  livestockData: UpdateLivestockData
+): Promise<Livestock> => {
+  const response = await api.put<SingleLivestockResponse>(
+    `/livestock/${id}`,
+    livestockData
+  )
+
+  return response.data.data
+}
+
+// DELETE LIVESTOCK
+export const deleteLivestock = async (
+  id: string
+): Promise<DeleteLivestockResponse> => {
+  const response = await api.delete<DeleteLivestockResponse>(
+    `/livestock/${id}`
   )
 
   return response.data

@@ -1,76 +1,73 @@
-
-import { useState } from 'react'
-import { X, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { useFarms } from '../../../hooks/useFarms'
-import { useSpecies } from '../../../hooks/useSpecies'
+import { useState } from "react";
+import { X, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useFarms } from "../../../hooks/useFarms";
+import { useSpecies } from "../../../hooks/useSpecies";
 import {
   createLivestockFlock,
   type CreateLivestockFlockData,
-} from '../../../../src/services/livestockFlocks'
+} from "../../../services/livestockFlocks";
 
 interface RegisterFlockModalProps {
-  onClose: () => void
-  onSuccess: () => void
+  onClose: () => void;
+  onSuccess: () => void;
 }
 
 const RegisterFlockModal = ({
   onClose,
   onSuccess,
 }: RegisterFlockModalProps) => {
-  const { farms, loading: farmsLoading } = useFarms()
-  const { species, loading: speciesLoading } = useSpecies()
+  const { farms, loading: farmsLoading } = useFarms();
+  const { species, loading: speciesLoading } = useSpecies();
 
   const [formData, setFormData] = useState({
-    farm_id: '',
-    species_id: '',
-    flock_code: '',
-    breed: '',
-    total_quantity: '',
-    male_quantity: '',
-    female_quantity: '',
-    purpose: '',
-    date_established: '',
-    notes: '',
-  })
+    farm_id: "",
+    species_id: "",
+    flock_code: "",
+    breed: "",
+    total_quantity: "",
+    male_quantity: "",
+    female_quantity: "",
+    purpose: "",
+    date_established: "",
+    notes: "",
+  });
 
-  const [submitting, setSubmitting] = useState(false)
+  const [submitting, setSubmitting] = useState(false);
 
-  const activeFarms = farms.filter((farm) => farm.is_active)
+  const activeFarms = farms.filter((farm) => farm.is_active);
 
   const flockSpecies = species.filter(
-    (item) => item.is_active && item.management_type === 'flock'
-  )
+    (item) => item.is_active && item.management_type === "flock",
+  );
 
-  const dataLoading = farmsLoading || speciesLoading
+  const dataLoading = farmsLoading || speciesLoading;
 
   const handleChange = (
     event: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >
+    >,
   ) => {
-    const { name, value } = event.target
+    const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
       [name]: value,
-    }))
-  }
+    }));
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
-    const total = Number(formData.total_quantity)
-    const males = formData.male_quantity
-      ? Number(formData.male_quantity)
-      : 0
+    const total = Number(formData.total_quantity);
+    const males = formData.male_quantity ? Number(formData.male_quantity) : 0;
     const females = formData.female_quantity
       ? Number(formData.female_quantity)
-      : 0
+      : 0;
 
     if (total <= 0 || !Number.isInteger(total)) {
-      toast.error('Total quantity must be a positive whole number.')
-      return
+      toast.error("Total quantity must be a positive whole number.");
+      return;
     }
 
     if (
@@ -79,15 +76,15 @@ const RegisterFlockModal = ({
       males < 0 ||
       females < 0
     ) {
-      toast.error('Male and female quantities must be whole numbers.')
-      return
+      toast.error("Male and female quantities must be whole numbers.");
+      return;
     }
 
     if (males + females > total) {
       toast.error(
-        'Male and female quantities cannot exceed the total quantity.'
-      )
-      return
+        "Male and female quantities cannot exceed the total quantity.",
+      );
+      return;
     }
 
     const payload: CreateLivestockFlockData = {
@@ -96,36 +93,34 @@ const RegisterFlockModal = ({
       flock_code: formData.flock_code.trim(),
       total_quantity: total,
       ...(formData.breed.trim() && { breed: formData.breed.trim() }),
-      ...(formData.male_quantity !== '' && { male_quantity: males }),
-      ...(formData.female_quantity !== '' && { female_quantity: females }),
+      ...(formData.male_quantity !== "" && { male_quantity: males }),
+      ...(formData.female_quantity !== "" && { female_quantity: females }),
       ...(formData.purpose.trim() && { purpose: formData.purpose.trim() }),
       ...(formData.date_established && {
         date_established: formData.date_established,
       }),
       ...(formData.notes.trim() && { notes: formData.notes.trim() }),
-    }
+    };
 
     try {
-      setSubmitting(true)
+      setSubmitting(true);
 
-      const response = await createLivestockFlock(payload)
+      await createLivestockFlock(payload);
 
-      toast.success(response.message || 'Flock registered successfully.')
-      onSuccess()
+      toast.success("Flock registered successfully.");
+      onSuccess();
     } catch (error: any) {
-      toast.error(
-        error.response?.data?.message || 'Failed to register flock.'
-      )
+      toast.error(error.response?.data?.message || "Failed to register flock.");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500'
+    "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-green-500";
 
   const labelClass =
-    'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300'
+    "mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -161,18 +156,16 @@ const RegisterFlockModal = ({
             {activeFarms.length === 0 || flockSpecies.length === 0 ? (
               <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
                 {activeFarms.length === 0 &&
-                  'No active farms are available. Please activate or create a farm first.'}
+                  "No active farms are available. Please activate or create a farm first."}
                 {activeFarms.length > 0 &&
                   flockSpecies.length === 0 &&
-                  'No active flock-managed species are available. Please add a flock-managed species first.'}
+                  "No active flock-managed species are available. Please add a flock-managed species first."}
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className={labelClass}>
-                      Farm *
-                    </label>
+                    <label className={labelClass}>Farm *</label>
                     <select
                       name="farm_id"
                       value={formData.farm_id}
@@ -190,9 +183,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Species *
-                    </label>
+                    <label className={labelClass}>Species *</label>
                     <select
                       name="species_id"
                       value={formData.species_id}
@@ -210,9 +201,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Flock Code *
-                    </label>
+                    <label className={labelClass}>Flock Code *</label>
                     <input
                       name="flock_code"
                       value={formData.flock_code}
@@ -224,9 +213,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Breed
-                    </label>
+                    <label className={labelClass}>Breed</label>
                     <input
                       name="breed"
                       value={formData.breed}
@@ -237,9 +224,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Total Quantity *
-                    </label>
+                    <label className={labelClass}>Total Quantity *</label>
                     <input
                       type="number"
                       name="total_quantity"
@@ -254,9 +239,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Purpose
-                    </label>
+                    <label className={labelClass}>Purpose</label>
                     <select
                       name="purpose"
                       value={formData.purpose}
@@ -274,9 +257,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Male Quantity
-                    </label>
+                    <label className={labelClass}>Male Quantity</label>
                     <input
                       type="number"
                       name="male_quantity"
@@ -290,9 +271,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Female Quantity
-                    </label>
+                    <label className={labelClass}>Female Quantity</label>
                     <input
                       type="number"
                       name="female_quantity"
@@ -306,9 +285,7 @@ const RegisterFlockModal = ({
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      Date Established
-                    </label>
+                    <label className={labelClass}>Date Established</label>
                     <input
                       type="date"
                       name="date_established"
@@ -320,9 +297,7 @@ const RegisterFlockModal = ({
                 </div>
 
                 <div>
-                  <label className={labelClass}>
-                    Notes
-                  </label>
+                  <label className={labelClass}>Notes</label>
                   <textarea
                     name="notes"
                     value={formData.notes}
@@ -356,17 +331,15 @@ const RegisterFlockModal = ({
                 }
                 className="inline-flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting && (
-                  <Loader2 size={16} className="animate-spin" />
-                )}
-                {submitting ? 'Registering...' : 'Register Flock'}
+                {submitting && <Loader2 size={16} className="animate-spin" />}
+                {submitting ? "Registering..." : "Register Flock"}
               </button>
             </div>
           </form>
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default RegisterFlockModal
+export default RegisterFlockModal;
