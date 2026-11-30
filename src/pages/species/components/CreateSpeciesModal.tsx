@@ -2,7 +2,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { createSpecies } from '../../../../services/species'
+import { createSpecies } from '../../../../src/services/species'
 
 interface CreateSpeciesModalProps {
   onClose: () => void

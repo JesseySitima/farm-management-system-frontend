@@ -2,12 +2,12 @@
 import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useFarms } from '../../../../hooks/useFarms'
-import { useSpecies } from '../../../../hooks/useSpecies'
+import { useFarms } from '../../../hooks/useFarms'
+import { useSpecies } from '../../../hooks/useSpecies'
 import {
   createLivestockFlock,
   type CreateLivestockFlockData,
-} from '../../../../services/livestockFlocks'
+} from '../../../../src/services/livestockFlocks'
 
 interface RegisterFlockModalProps {
   onClose: () => void

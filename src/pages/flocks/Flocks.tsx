@@ -1,6 +1,6 @@
 import { useState } from "react";
 import RegisterFlockModal from "./components/CreateFlockModal";
-import { useLivestockFlocks } from "../../../hooks/useLivestockFlocks";
+import { useLivestockFlocks } from "../../hooks/useLivestockFlocks";
 import { Beef, Activity, Users, Mars, Venus, Plus } from "lucide-react";
 
 const Flocks = () => {

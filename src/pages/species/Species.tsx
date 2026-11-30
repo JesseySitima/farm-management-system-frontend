@@ -7,7 +7,7 @@ import {
   Plus,
 } from 'lucide-react'
 
-import { useSpecies } from '../../../hooks/useSpecies'
+import { useSpecies } from '../../hooks/useSpecies'
 import CreateSpeciesModal from './components/CreateSpeciesModal'
 
 function SpeciesPage() {
