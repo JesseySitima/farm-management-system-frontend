@@ -75,13 +75,10 @@ function Login() {
 
           {/* Main Headline (Desktop) */}
           <div className="my-10 hidden lg:block">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3.5 py-1 text-xs font-medium text-amber-200 backdrop-blur-sm">
-              <SunMedium size={14} className="text-amber-300" />
-              <span>Smart Precision Agriculture</span>
-            </div>
+           
 
             <h1 className="text-5xl font-bold tracking-tight text-white xl:text-6xl xl:leading-[1.1]">
-              Growing smarter.
+              Farming smarter.
               <span className="mt-1 block bg-gradient-to-r from-emerald-300 via-lime-200 to-amber-200 bg-clip-text text-transparent">
                 Managing better.
               </span>

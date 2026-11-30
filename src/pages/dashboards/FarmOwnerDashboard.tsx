@@ -124,8 +124,7 @@ const healthSummary = [
   { label: 'Under Treatment', value: 20, color: 'bg-red-500' },
 ]
 
-const formatMoney = (value: number) =>
-  `MWK ${(value / 1000000).toFixed(2)}M`
+
 
 function FarmOwnerDashboard() {
   const user = JSON.parse(sessionStorage.getItem('user') || '{}')
