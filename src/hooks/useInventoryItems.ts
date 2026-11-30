@@ -1,8 +1,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
+
 import {
   getInventoryItems,
+  createInventoryItem,
+  updateInventoryItem,
+  deleteInventoryItem,
   type InventoryItem,
+  type CreateInventoryItemData,
+  type UpdateInventoryItemData,
 } from '../services/inventoryItems'
 
 export const useInventoryItems = () => {
@@ -10,6 +16,7 @@ export const useInventoryItems = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  // FETCH INVENTORY ITEMS
   const fetchItems = useCallback(async () => {
     try {
       setLoading(true)
@@ -24,6 +31,36 @@ export const useInventoryItems = () => {
     }
   }, [])
 
+  // CREATE INVENTORY ITEM
+  const addItem = async (itemData: CreateInventoryItemData) => {
+    const newItem = await createInventoryItem(itemData)
+
+    await fetchItems()
+
+    return newItem
+  }
+
+  // UPDATE INVENTORY ITEM
+  const editItem = async (
+    id: string,
+    itemData: UpdateInventoryItemData
+  ) => {
+    const updatedItem = await updateInventoryItem(id, itemData)
+
+    await fetchItems()
+
+    return updatedItem
+  }
+
+  // DELETE INVENTORY ITEM
+  const removeItem = async (id: string) => {
+    const deletedItem = await deleteInventoryItem(id)
+
+    await fetchItems()
+
+    return deletedItem
+  }
+
   useEffect(() => {
     fetchItems()
   }, [fetchItems])
@@ -33,5 +70,8 @@ export const useInventoryItems = () => {
     loading,
     error,
     fetchItems,
+    addItem,
+    editItem,
+    removeItem,
   }
 }

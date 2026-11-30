@@ -79,40 +79,31 @@ const CreateInventoryItemModal = ({
       toast.error('Minimum stock level must be zero or greater.')
       return
     }
+try {
+  setSaving(true)
 
-    try {
-      setSaving(true)
+  await createInventoryItem({
+    name: name.trim(),
+    category_id: categoryId,
+    unit_of_measure: unitOfMeasure.trim(),
+    minimum_stock_level: minimumLevel,
+    description: description.trim() || undefined,
+  })
 
-      const response = await createInventoryItem({
-        name: name.trim(),
-        category_id: categoryId,
-        unit_of_measure: unitOfMeasure.trim(),
-        minimum_stock_level: minimumLevel,
-        description: description.trim() || undefined,
-      })
+  toast.success('Inventory item created successfully.')
 
-      if (!response.success) {
-        throw new Error(
-          response.message || 'Failed to create inventory item.'
-        )
-      }
+  await onSuccess()
+  onClose()
+} catch (error) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : 'Failed to create inventory item.'
 
-      toast.success(
-        response.message || 'Inventory item created successfully.'
-      )
-
-      await onSuccess()
-      onClose()
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Failed to create inventory item.'
-
-      toast.error(message)
-    } finally {
-      setSaving(false)
-    }
+  toast.error(message)
+} finally {
+  setSaving(false)
+}
   }
 
   return (
