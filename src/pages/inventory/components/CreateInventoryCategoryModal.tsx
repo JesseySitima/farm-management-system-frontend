@@ -1,57 +1,52 @@
-
-import { useState, type FormEvent } from 'react'
-import { X, Tags, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { createInventoryCategory } from '../../../services/inventoryCategories'
+import { useState, type FormEvent } from "react";
+import { X, Tags, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { createInventoryCategory } from "../../../services/inventoryCategories";
 
 interface CreateInventoryCategoryModalProps {
-  onClose: () => void
-  onSuccess: () => void | Promise<void>
+  onClose: () => void;
+  onSuccess: () => void | Promise<void>;
 }
 
 const CreateInventoryCategoryModal = ({
   onClose,
   onSuccess,
 }: CreateInventoryCategoryModalProps) => {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [saving, setSaving] = useState(false)
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!name.trim()) {
-      toast.error('Please enter a category name.')
-      return
+      toast.error("Please enter a category name.");
+      return;
     }
 
     try {
-      setSaving(true)
+      setSaving(true);
 
-      const response = await createInventoryCategory({
+      await createInventoryCategory({
         name: name.trim(),
         description: description.trim() || undefined,
-      })
+      });
 
-      if (!response.success) {
-        throw new Error(response.message || 'Failed to create category.')
-      }
+      toast.success("Category created successfully.");
 
-      toast.success(response.message || 'Category created successfully.')
-
-      await onSuccess()
-      onClose()
+      await onSuccess();
+      onClose();
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : 'Failed to create inventory category.'
+          : "Failed to create inventory category.";
 
-      toast.error(message)
+      toast.error(message);
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   return (
     <div
@@ -64,9 +59,10 @@ const CreateInventoryCategoryModal = ({
         onClick={(event) => event.stopPropagation()}
       >
         {/* Modal header */}
-        <div className="flex items-center justify-between
-          border-b border-gray-200 p-5 dark:border-gray-800">
-
+        <div
+          className="flex items-center justify-between
+          border-b border-gray-200 p-5 dark:border-gray-800"
+        >
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
               <Tags size={21} className="text-green-700 dark:text-green-400" />
@@ -97,10 +93,11 @@ const CreateInventoryCategoryModal = ({
         {/* Form */}
         <form onSubmit={handleSubmit}>
           <div className="space-y-5 p-5">
-
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Category Name <span className="text-red-500">*</span>
               </label>
 
@@ -123,8 +120,10 @@ const CreateInventoryCategoryModal = ({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Description
               </label>
 
@@ -148,14 +147,14 @@ const CreateInventoryCategoryModal = ({
                 Optional. Maximum 500 characters.
               </p>
             </div>
-
           </div>
 
           {/* Modal footer */}
-          <div className="flex justify-end gap-3
+          <div
+            className="flex justify-end gap-3
             rounded-b-xl border-t border-gray-200 bg-gray-50
-            px-5 py-4 dark:border-gray-800 dark:bg-gray-800/50">
-
+            px-5 py-4 dark:border-gray-800 dark:bg-gray-800/50"
+          >
             <button
               type="button"
               onClick={onClose}
@@ -180,14 +179,13 @@ const CreateInventoryCategoryModal = ({
             >
               {saving && <Loader2 size={16} className="animate-spin" />}
 
-              {saving ? 'Saving...' : 'Create Category'}
+              {saving ? "Saving..." : "Create Category"}
             </button>
-
           </div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default CreateInventoryCategoryModal
+export default CreateInventoryCategoryModal;

@@ -1,65 +1,58 @@
-
-import { useState, type FormEvent } from 'react'
-import { X, Truck, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { createSupplier } from '../../../services/suppliers'
+import { useState, type FormEvent } from "react";
+import { X, Truck, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { createSupplier } from "../../../services/suppliers";
 
 interface CreateSupplierModalProps {
-  onClose: () => void
-  onSuccess: () => void | Promise<void>
+  onClose: () => void;
+  onSuccess: () => void | Promise<void>;
 }
 
 const CreateSupplierModal = ({
   onClose,
   onSuccess,
 }: CreateSupplierModalProps) => {
-  const [name, setName] = useState('')
-  const [contactPerson, setContactPerson] = useState('')
-  const [phone, setPhone] = useState('')
-  const [email, setEmail] = useState('')
-  const [address, setAddress] = useState('')
-  const [description, setDescription] = useState('')
-  const [saving, setSaving] = useState(false)
+  const [name, setName] = useState("");
+  const [contactPerson, setContactPerson] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [description, setDescription] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!name.trim()) {
-      toast.error('Please enter the supplier name.')
-      return
+      toast.error("Please enter the supplier name.");
+      return;
     }
 
     try {
-      setSaving(true)
+      setSaving(true);
 
-      const response = await createSupplier({
+      await createSupplier({
         name: name.trim(),
         contact_person: contactPerson.trim() || undefined,
         phone: phone.trim() || undefined,
         email: email.trim() || undefined,
         address: address.trim() || undefined,
         description: description.trim() || undefined,
-      })
+      });
 
-      if (!response.success) {
-        throw new Error(response.message || 'Failed to create supplier.')
-      }
+      toast.success("Supplier created successfully.");
 
-      toast.success(response.message || 'Supplier created successfully.')
-
-      await onSuccess()
-      onClose()
+      await onSuccess();
+      onClose();
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : 'Failed to create supplier.'
+        error instanceof Error ? error.message : "Failed to create supplier.";
 
-      toast.error(message)
+      toast.error(message);
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   return (
     <div
@@ -74,10 +67,11 @@ const CreateSupplierModal = ({
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between
+        <div
+          className="flex items-center justify-between
           border-b border-gray-200 p-5
-          dark:border-gray-800">
-
+          dark:border-gray-800"
+        >
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
               <Truck size={21} className="text-green-700 dark:text-green-400" />
@@ -109,10 +103,11 @@ const CreateSupplierModal = ({
         {/* Form */}
         <form onSubmit={handleSubmit}>
           <div className="space-y-5 p-5">
-
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Supplier Name <span className="text-red-500">*</span>
               </label>
 
@@ -137,10 +132,11 @@ const CreateSupplierModal = ({
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
               <div>
-                <label className="mb-1.5 block text-sm
-                  font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  className="mb-1.5 block text-sm
+                  font-medium text-gray-700 dark:text-gray-300"
+                >
                   Contact Person
                 </label>
 
@@ -163,8 +159,10 @@ const CreateSupplierModal = ({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm
-                  font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  className="mb-1.5 block text-sm
+                  font-medium text-gray-700 dark:text-gray-300"
+                >
                   Phone Number
                 </label>
 
@@ -185,12 +183,13 @@ const CreateSupplierModal = ({
                     dark:disabled:bg-gray-800/50"
                 />
               </div>
-
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Email Address
               </label>
 
@@ -213,8 +212,10 @@ const CreateSupplierModal = ({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Address
               </label>
 
@@ -237,8 +238,10 @@ const CreateSupplierModal = ({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Description
               </label>
 
@@ -261,15 +264,15 @@ const CreateSupplierModal = ({
                   dark:disabled:bg-gray-800/50"
               />
             </div>
-
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3
+          <div
+            className="flex justify-end gap-3
             border-t border-gray-200 bg-gray-50
             rounded-b-xl px-5 py-4
-            dark:border-gray-800 dark:bg-gray-800/50">
-
+            dark:border-gray-800 dark:bg-gray-800/50"
+          >
             <button
               type="button"
               onClick={onClose}
@@ -295,14 +298,13 @@ const CreateSupplierModal = ({
             >
               {saving && <Loader2 size={16} className="animate-spin" />}
 
-              {saving ? 'Saving...' : 'Create Supplier'}
+              {saving ? "Saving..." : "Create Supplier"}
             </button>
-
           </div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default CreateSupplierModal
+export default CreateSupplierModal;

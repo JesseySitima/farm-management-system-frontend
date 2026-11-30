@@ -1,8 +1,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
+
 import {
   getInventoryCategories,
+  createInventoryCategory,
+  updateInventoryCategory,
+  deleteInventoryCategory,
   type InventoryCategory,
+  type CreateInventoryCategoryData,
+  type UpdateInventoryCategoryData,
 } from '../services/inventoryCategories'
 
 export const useInventoryCategories = () => {
@@ -17,12 +23,37 @@ export const useInventoryCategories = () => {
 
       const data = await getInventoryCategories()
       setCategories(data)
-    } catch {
-      setError('Failed to retrieve inventory categories.')
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message ||
+        'Failed to retrieve inventory categories.'
+      )
     } finally {
       setLoading(false)
     }
   }, [])
+
+  const addCategory = async (
+    categoryData: CreateInventoryCategoryData
+  ) => {
+    const category = await createInventoryCategory(categoryData)
+    await fetchCategories()
+    return category
+  }
+
+  const editCategory = async (
+    id: string,
+    categoryData: UpdateInventoryCategoryData
+  ) => {
+    const category = await updateInventoryCategory(id, categoryData)
+    await fetchCategories()
+    return category
+  }
+
+  const removeCategory = async (id: string) => {
+    await deleteInventoryCategory(id)
+    await fetchCategories()
+  }
 
   useEffect(() => {
     fetchCategories()
@@ -33,5 +64,8 @@ export const useInventoryCategories = () => {
     loading,
     error,
     fetchCategories,
+    addCategory,
+    editCategory,
+    removeCategory,
   }
 }

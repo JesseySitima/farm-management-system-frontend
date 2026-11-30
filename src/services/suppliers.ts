@@ -1,4 +1,3 @@
-
 import api from './api'
 
 export interface Supplier {
@@ -24,30 +23,72 @@ export interface CreateSupplierData {
   phone?: string
 }
 
+export type UpdateSupplierData = Partial<CreateSupplierData> & {
+  is_active?: boolean
+}
+
 interface SuppliersResponse {
   success: boolean
   message: string
   data: Supplier[]
 }
 
-interface CreateSupplierResponse {
+interface SupplierResponse {
   success: boolean
   message: string
-  data?: Supplier
+  data: Supplier
 }
 
+interface DeleteSupplierResponse {
+  success: boolean
+  message: string
+  data: { id: string }
+}
+
+// GET ALL SUPPLIERS
 export const getSuppliers = async (): Promise<Supplier[]> => {
   const response = await api.get<SuppliersResponse>('/suppliers')
   return response.data.data
 }
 
+// GET SUPPLIER BY ID
+export const getSupplierById = async (id: string): Promise<Supplier> => {
+  const response = await api.get<SupplierResponse>(`/suppliers/${id}`)
+  return response.data.data
+}
+
+// CREATE SUPPLIER
 export const createSupplier = async (
   supplierData: CreateSupplierData
-): Promise<CreateSupplierResponse> => {
-  const response = await api.post<CreateSupplierResponse>(
+): Promise<Supplier> => {
+  const response = await api.post<SupplierResponse>(
     '/suppliers',
     supplierData
   )
 
-  return response.data
+  return response.data.data
+}
+
+// UPDATE SUPPLIER
+export const updateSupplier = async (
+  id: string,
+  supplierData: UpdateSupplierData
+): Promise<Supplier> => {
+  const response = await api.put<SupplierResponse>(
+    `/suppliers/${id}`,
+    supplierData
+  )
+
+  return response.data.data
+}
+
+// DELETE SUPPLIER
+export const deleteSupplier = async (
+  id: string
+): Promise<{ id: string }> => {
+  const response = await api.delete<DeleteSupplierResponse>(
+    `/suppliers/${id}`
+  )
+
+  return response.data.data
 }

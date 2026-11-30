@@ -10,38 +10,70 @@ export interface InventoryCategory {
   updated_at: string
 }
 
-interface InventoryCategoriesResponse {
-  success: boolean
-  message: string
-  data: InventoryCategory[]
-}
-
 export interface CreateInventoryCategoryData {
   name: string
   description?: string
 }
 
-interface CreateInventoryCategoryResponse {
+export type UpdateInventoryCategoryData =
+  Partial<CreateInventoryCategoryData> & {
+    is_active?: boolean
+  }
+
+interface ApiResponse<T> {
   success: boolean
   message: string
-  data?: InventoryCategory
+  data: T
 }
 
+// GET ALL CATEGORIES
 export const getInventoryCategories = async (): Promise<InventoryCategory[]> => {
-  const response = await api.get<InventoryCategoriesResponse>(
+  const response = await api.get<ApiResponse<InventoryCategory[]>>(
     '/inventory-categories'
   )
 
   return response.data.data
 }
 
+// GET CATEGORY BY ID
+export const getInventoryCategoryById = async (
+  id: string
+): Promise<InventoryCategory> => {
+  const response = await api.get<ApiResponse<InventoryCategory>>(
+    `/inventory-categories/${id}`
+  )
+
+  return response.data.data
+}
+
+// CREATE CATEGORY
 export const createInventoryCategory = async (
   categoryData: CreateInventoryCategoryData
-): Promise<CreateInventoryCategoryResponse> => {
-  const response = await api.post<CreateInventoryCategoryResponse>(
+): Promise<InventoryCategory> => {
+  const response = await api.post<ApiResponse<InventoryCategory>>(
     '/inventory-categories',
     categoryData
   )
 
-  return response.data
+  return response.data.data
+}
+
+// UPDATE CATEGORY
+export const updateInventoryCategory = async (
+  id: string,
+  categoryData: UpdateInventoryCategoryData
+): Promise<InventoryCategory> => {
+  const response = await api.put<ApiResponse<InventoryCategory>>(
+    `/inventory-categories/${id}`,
+    categoryData
+  )
+
+  return response.data.data
+}
+
+// DELETE CATEGORY
+export const deleteInventoryCategory = async (
+  id: string
+): Promise<void> => {
+  await api.delete(`/inventory-categories/${id}`)
 }

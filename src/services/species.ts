@@ -12,12 +12,6 @@ export interface Species {
   updated_at: string
 }
 
-interface SpeciesResponse {
-  success: boolean
-  message: string
-  data: Species[]
-}
-
 export interface CreateSpeciesData {
   name: string
   code: string
@@ -25,25 +19,63 @@ export interface CreateSpeciesData {
   description?: string
 }
 
-interface CreateSpeciesResponse {
-  success: boolean
-  message: string
-  data?: Species
+export type UpdateSpeciesData = Partial<CreateSpeciesData> & {
+  is_active?: boolean
 }
 
+interface SpeciesListResponse {
+  success: boolean
+  message: string
+  data: Species[]
+}
+
+interface SpeciesResponse {
+  success: boolean
+  message: string
+  data: Species
+}
+
+interface DeleteSpeciesResponse {
+  success: boolean
+  message: string
+  data: { id: string }
+}
+
+// GET ALL SPECIES
 export const getSpecies = async (): Promise<Species[]> => {
-  const response = await api.get<SpeciesResponse>('/species')
+  const response = await api.get<SpeciesListResponse>('/species')
+  return response.data.data
+}
+
+// GET SPECIES BY ID
+export const getSpeciesById = async (id: string): Promise<Species> => {
+  const response = await api.get<SpeciesResponse>(`/species/${id}`)
+  return response.data.data
+}
+
+// CREATE SPECIES
+export const createSpecies = async (
+  speciesData: CreateSpeciesData
+): Promise<Species> => {
+  const response = await api.post<SpeciesResponse>('/species', speciesData)
+  return response.data.data
+}
+
+// UPDATE SPECIES
+export const updateSpecies = async (
+  id: string,
+  speciesData: UpdateSpeciesData
+): Promise<Species> => {
+  const response = await api.put<SpeciesResponse>(
+    `/species/${id}`,
+    speciesData
+  )
 
   return response.data.data
 }
 
-export const createSpecies = async (
-  speciesData: CreateSpeciesData
-): Promise<CreateSpeciesResponse> => {
-  const response = await api.post<CreateSpeciesResponse>(
-    '/species',
-    speciesData
-  )
-
-  return response.data
+// DELETE SPECIES
+export const deleteSpecies = async (id: string): Promise<{ id: string }> => {
+  const response = await api.delete<DeleteSpeciesResponse>(`/species/${id}`)
+  return response.data.data
 }

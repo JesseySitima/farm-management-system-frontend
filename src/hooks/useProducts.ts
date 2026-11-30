@@ -1,8 +1,16 @@
+
 import { useCallback, useEffect, useState } from 'react'
+
 import {
   getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
   type Product,
+  type CreateProductData,
+  type UpdateProductData,
 } from '../services/product'
+
 export const useProducts = () => {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -22,6 +30,24 @@ export const useProducts = () => {
     }
   }, [])
 
+  const addProduct = async (productData: CreateProductData) => {
+    await createProduct(productData)
+    await fetchProducts()
+  }
+
+  const editProduct = async (
+    id: string,
+    productData: UpdateProductData
+  ) => {
+    await updateProduct(id, productData)
+    await fetchProducts()
+  }
+
+  const removeProduct = async (id: string) => {
+    await deleteProduct(id)
+    await fetchProducts()
+  }
+
   useEffect(() => {
     fetchProducts()
   }, [fetchProducts])
@@ -31,5 +57,8 @@ export const useProducts = () => {
     loading,
     error,
     fetchProducts,
+    addProduct,
+    editProduct,
+    removeProduct,
   }
 }
