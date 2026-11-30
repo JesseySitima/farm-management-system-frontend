@@ -1,50 +1,56 @@
-
-import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { X, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { createFarm } from '../../../services/farms'
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { X, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { createFarm } from "../../../services/farms";
+import {
+  malawiLocations,
+  type MalawiRegion,
+} from "../../../data/malawiLocations";
 
 interface CreateFarmModalProps {
-  onClose: () => void
-  onSuccess: () => void
+  onClose: () => void;
+  onSuccess: () => void;
 }
 
-function CreateFarmModal({
-  onClose,
-  onSuccess,
-}: CreateFarmModalProps) {
+function CreateFarmModal({ onClose, onSuccess }: CreateFarmModalProps) {
   const [formData, setFormData] = useState({
-    name: '',
-    farm_code: '',
-    location: '',
-    district: '',
-    region: '',
-    size: '',
-    size_unit: 'hectares',
-    contact_person: '',
-    phone: '',
-    email: '',
-    description: '',
-  })
+    name: "",
+    farm_code: "",
+    location: "",
+    district: "",
+    region: "",
+    size: "",
+    size_unit: "hectares",
+    contact_person: "",
+    phone: "",
+    email: "",
+    description: "",
+  });
 
-  const [submitting, setSubmitting] = useState(false)
+  const [submitting, setSubmitting] = useState(false);
+  const regions = Object.keys(malawiLocations) as MalawiRegion[];
 
+  const districts = formData.region
+    ? malawiLocations[formData.region as MalawiRegion]
+    : [];
   const handleChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
-    const { name, value } = event.target
+    const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
       [name]: value,
-    }))
-  }
+    }));
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
     try {
-      setSubmitting(true)
+      setSubmitting(true);
 
       await createFarm({
         name: formData.name.trim(),
@@ -72,35 +78,34 @@ function CreateFarmModal({
         ...(formData.email.trim() && {
           email: formData.email.trim(),
         }),
-      })
+      });
 
-      toast.success('Farm registered successfully.')
-      onSuccess()
+      toast.success("Farm registered successfully.");
+      onSuccess();
     } catch (err) {
       const error = err as {
         response?: {
           data?: {
-            message?: string
-          }
-        }
-      }
+            message?: string;
+          };
+        };
+      };
 
       toast.error(
         error.response?.data?.message ||
-        'Failed to register farm. Please try again.'
-      )
+          "Failed to register farm. Please try again.",
+      );
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'
+    "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
-
         {/* Modal header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div>
@@ -124,7 +129,6 @@ function CreateFarmModal({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
-
           {/* Basic information */}
           <div>
             <h3 className="text-sm font-semibold text-gray-800 mb-3">
@@ -132,7 +136,6 @@ function CreateFarmModal({
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Farm Name *
@@ -176,7 +179,6 @@ function CreateFarmModal({
                   className={inputClass}
                 />
               </div>
-
             </div>
           </div>
 
@@ -187,7 +189,6 @@ function CreateFarmModal({
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Physical Location *
@@ -203,34 +204,49 @@ function CreateFarmModal({
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  District
-                </label>
-                <input
-                  type="text"
-                  name="district"
-                  value={formData.district}
-                  onChange={handleChange}
-                  placeholder="e.g. Blantyre"
-                  className={inputClass}
-                />
-              </div>
+             
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Region
                 </label>
-                <input
-                  type="text"
+
+                <select
                   name="region"
                   value={formData.region}
                   onChange={handleChange}
-                  placeholder="e.g. Southern Region"
                   className={inputClass}
-                />
-              </div>
+                >
+                  <option value="">Select region</option>
 
+                  {regions.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
+                </select>
+              </div>
+               <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  District
+                </label>
+
+                <select
+                  name="district"
+                  value={formData.district}
+                  onChange={handleChange}
+                  disabled={!formData.region}
+                  className={`${inputClass} disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                >
+                  <option value="">Select district</option>
+
+                  {districts.map((district) => (
+                    <option key={district} value={district}>
+                      {district}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -241,7 +257,6 @@ function CreateFarmModal({
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Size
@@ -273,7 +288,6 @@ function CreateFarmModal({
                   <option value="square metres">Square metres</option>
                 </select>
               </div>
-
             </div>
           </div>
 
@@ -284,7 +298,6 @@ function CreateFarmModal({
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Contact Person
@@ -326,13 +339,11 @@ function CreateFarmModal({
                   className={inputClass}
                 />
               </div>
-
             </div>
           </div>
 
           {/* Actions */}
           <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
-
             <button
               type="button"
               onClick={onClose}
@@ -348,15 +359,13 @@ function CreateFarmModal({
               className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50"
             >
               {submitting && <Loader2 size={16} className="animate-spin" />}
-              {submitting ? 'Registering...' : 'Register Farm'}
+              {submitting ? "Registering..." : "Register Farm"}
             </button>
-
           </div>
-
         </form>
       </div>
     </div>
-  )
+  );
 }
 
-export default CreateFarmModal
+export default CreateFarmModal;

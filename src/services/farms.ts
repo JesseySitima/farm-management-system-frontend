@@ -19,12 +19,6 @@ export interface Farm {
   updated_at: string
 }
 
-interface FarmsResponse {
-  success: boolean
-  message: string
-  data: Farm[]
-}
-
 export interface CreateFarmData {
   name: string
   farm_code: string
@@ -39,25 +33,104 @@ export interface CreateFarmData {
   email?: string
 }
 
-interface CreateFarmResponse {
-  success: boolean
-  message: string
-  data?: Farm
+export type UpdateFarmData = Partial<
+  Omit<
+    CreateFarmData,
+    | 'description'
+    | 'district'
+    | 'region'
+    | 'size'
+    | 'size_unit'
+    | 'contact_person'
+    | 'phone'
+    | 'email'
+  >
+> & {
+  description?: string | null
+  district?: string | null
+  region?: string | null
+  size?: number | null
+  size_unit?: string | null
+  contact_person?: string | null
+  phone?: string | null
+  email?: string | null
 }
 
-export const getFarms = async (): Promise<Farm[]> => {
-  const response = await api.get<FarmsResponse>('/farms')
+export type FarmStatus = 'active' | 'inactive' | 'all'
+
+interface ApiResponse<T> {
+  success: boolean
+  message: string
+  data: T
+}
+
+// GET FARMS BY STATUS
+export const getFarms = async (
+  status: FarmStatus = 'active'
+): Promise<Farm[]> => {
+  const response = await api.get<ApiResponse<Farm[]>>(
+    '/farms',
+    {
+      params: { status },
+    }
+  )
 
   return response.data.data
 }
 
+// GET ACTIVE FARMS FOR DROPDOWNS
+export const getActiveFarms = async (): Promise<Farm[]> => {
+  return getFarms('active')
+}
+
+// GET FARM BY ID
+export const getFarmById = async (id: string): Promise<Farm> => {
+  const response = await api.get<ApiResponse<Farm>>(
+    `/farms/${id}`
+  )
+
+  return response.data.data
+}
+
+// CREATE FARM
 export const createFarm = async (
   farmData: CreateFarmData
-): Promise<CreateFarmResponse> => {
-  const response = await api.post<CreateFarmResponse>(
+): Promise<Farm> => {
+  const response = await api.post<ApiResponse<Farm>>(
     '/farms',
     farmData
   )
 
-  return response.data
+  return response.data.data
+}
+
+// UPDATE FARM
+export const updateFarm = async (
+  id: string,
+  farmData: UpdateFarmData
+): Promise<Farm> => {
+  const response = await api.put<ApiResponse<Farm>>(
+    `/farms/${id}`,
+    farmData
+  )
+
+  return response.data.data
+}
+
+// DEACTIVATE FARM
+export const deleteFarm = async (id: string): Promise<Farm> => {
+  const response = await api.delete<ApiResponse<Farm>>(
+    `/farms/${id}`
+  )
+
+  return response.data.data
+}
+
+// REACTIVATE FARM
+export const activateFarm = async (id: string): Promise<Farm> => {
+  const response = await api.patch<ApiResponse<Farm>>(
+    `/farms/${id}/reactivate`
+  )
+
+  return response.data.data
 }

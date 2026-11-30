@@ -1,0 +1,351 @@
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { X, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { useFarms } from "../../../hooks/useFarms";
+import type { Farm } from "../../../services/farms";
+import {
+  malawiLocations,
+  type MalawiRegion,
+} from "../../../data/malawiLocations";
+
+interface EditFarmModalProps {
+  farm: Farm;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+function EditFarmModal({ farm, onClose, onSuccess }: EditFarmModalProps) {
+  const { editFarm } = useFarms();
+
+  const [formData, setFormData] = useState({
+    name: farm.name,
+    farm_code: farm.farm_code,
+    location: farm.location,
+    district: farm.district || "",
+    region: farm.region || "",
+    size: farm.size?.toString() || "",
+    size_unit: farm.size_unit || "hectares",
+    contact_person: farm.contact_person || "",
+    phone: farm.phone || "",
+    email: farm.email || "",
+    description: farm.description || "",
+  });
+
+  const regions = Object.keys(malawiLocations) as MalawiRegion[];
+
+  const districts = formData.region
+    ? malawiLocations[formData.region as MalawiRegion] || []
+    : [];
+
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleChange = (
+    event: ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+      ...(name === "region" && { district: "" }),
+    }));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    try {
+      setSubmitting(true);
+
+      await editFarm(farm.id, {
+        name: formData.name.trim(),
+        farm_code: formData.farm_code.trim(),
+        location: formData.location.trim(),
+        description: formData.description.trim() || null,
+        district: formData.district.trim() || null,
+        region: formData.region.trim() || null,
+        size: formData.size.trim() ? Number(formData.size) : null,
+        size_unit: formData.size.trim() ? formData.size_unit : null,
+        contact_person: formData.contact_person.trim() || null,
+        phone: formData.phone.trim() || null,
+        email: formData.email.trim() || null,
+      });
+
+      toast.success("Farm updated successfully.");
+      onSuccess();
+    } catch (err) {
+      const error = err as {
+        response?: {
+          data?: {
+            message?: string;
+          };
+        };
+      };
+
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to update farm. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100";
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">Edit Farm</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Update the information for {farm.name}.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          {/* Basic Information */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+              Basic Information
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Farm Name *
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Farm Code *
+                </label>
+                <input
+                  type="text"
+                  name="farm_code"
+                  value={formData.farm_code}
+                  onChange={handleChange}
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Description
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  rows={3}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Location */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+              Location Information
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Physical Location *
+                </label>
+                <input
+                  type="text"
+                  name="location"
+                  value={formData.location}
+                  onChange={handleChange}
+                  className={inputClass}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Region
+                </label>
+
+                <select
+                  name="region"
+                  value={formData.region}
+                  onChange={handleChange}
+                  className={inputClass}
+                >
+                  <option value="">Select region</option>
+
+                  {regions.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  District
+                </label>
+
+                <select
+                  name="district"
+                  value={formData.district}
+                  onChange={handleChange}
+                  disabled={!formData.region}
+                  className={`${inputClass} disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                >
+                  <option value="">Select district</option>
+
+                  {districts.map((district) => (
+                    <option key={district} value={district}>
+                      {district}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Farm Size */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+              Farm Size
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Size
+                </label>
+                <input
+                  type="number"
+                  name="size"
+                  value={formData.size}
+                  onChange={handleChange}
+                  min="0"
+                  step="any"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Size Unit
+                </label>
+                <select
+                  name="size_unit"
+                  value={formData.size_unit}
+                  onChange={handleChange}
+                  className={inputClass}
+                >
+                  <option value="hectares">Hectares</option>
+                  <option value="acres">Acres</option>
+                  <option value="square metres">Square metres</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact Information */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+              Contact Information
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Contact Person
+                </label>
+                <input
+                  type="text"
+                  name="contact_person"
+                  value={formData.contact_person}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50"
+            >
+              {submitting && <Loader2 size={16} className="animate-spin" />}
+              {submitting ? "Saving Changes..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default EditFarmModal;
