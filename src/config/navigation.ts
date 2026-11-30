@@ -1,3 +1,4 @@
+
 import type { UserRole } from "../types/auth";
 
 export interface NavigationItem {
@@ -60,26 +61,24 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "warehouse",
       section: "Farm Management",
     },
-
     {
       label: "Collections",
       path: "/product-collections",
-      icon: "package",
+      icon: "package-check",
       section: "Collections Management",
     },
     {
       label: "Livestock",
       path: "/livestock",
-      icon: "beef",
+      icon: "paw-print",
       section: "Livestock Management",
     },
     {
       label: "Flocks",
       path: "/flocks",
-      icon: "users",
+      icon: "bird",
       section: "Livestock Management",
     },
-
     {
       label: "Finances",
       path: "/finances",
@@ -98,17 +97,16 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "boxes",
       section: "Inventory Management",
     },
-
     {
       label: "Inventory Items",
       path: "/inventory/items",
-      icon: "tags",
+      icon: "package",
       section: "Inventory Management",
     },
     {
       label: "Stock Receiving",
-      path: "inventory/stock-receiving",
-      icon: "tags",
+      path: "/inventory/stock-receiving",
+      icon: "package-plus",
       section: "Inventory Management",
     },
     {
@@ -129,11 +127,10 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "chart-column",
       section: "Reports & Analytics",
     },
-
     {
       label: "Species",
       path: "/species",
-      icon: "beef",
+      icon: "paw-print",
       section: "Configuration",
     },
     {
@@ -145,7 +142,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Inventory Categories",
       path: "/inventory/categories",
-      icon: "tags",
+      icon: "folder-tree",
       section: "Configuration",
     },
   ],
@@ -160,13 +157,13 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Livestock",
       path: "/livestock",
-      icon: "beef",
+      icon: "paw-print",
       section: "Livestock Management",
     },
     {
       label: "Breeding",
       path: "/breeding",
-      icon: "heart",
+      icon: "dna",
       section: "Livestock Management",
     },
     {
@@ -199,13 +196,13 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Livestock",
       path: "/livestock",
-      icon: "beef",
+      icon: "paw-print",
       section: "Livestock Management",
     },
     {
       label: "Daily Activities",
       path: "/activities",
-      icon: "clipboard-list",
+      icon: "clipboard-check",
       section: "Farm Operations",
     },
     {
@@ -238,13 +235,13 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Daily Activities",
       path: "/activities",
-      icon: "clipboard-list",
+      icon: "clipboard-check",
       section: "My Work",
     },
     {
       label: "My Livestock",
       path: "/livestock",
-      icon: "beef",
+      icon: "paw-print",
       section: "Livestock Management",
     },
   ],
@@ -298,7 +295,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Inventory Categories",
       path: "/inventory/categories",
-      icon: "tags",
+      icon: "folder-tree",
       section: "Inventory Management",
     },
     {

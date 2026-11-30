@@ -1,7 +1,5 @@
-
 import { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-
 import {
   Sprout,
   LogOut,
@@ -13,11 +11,8 @@ import {
   ShieldCheck,
   ChartColumn,
   Settings,
-  Beef,
   Wallet,
-  Heart,
   HeartPulse,
-  ClipboardList,
   ListChecks,
   TrendingUp,
   TrendingDown,
@@ -25,13 +20,18 @@ import {
   Boxes,
   Package,
   Truck,
-  Tags,
-  PawPrint,
   ArrowLeftRight,
   ChevronDown,
   ChevronRight,
   Sun,
   Moon,
+  PawPrint,
+  Bird,
+  PackageCheck,
+  PackagePlus,
+  FolderTree,
+  Dna,
+  ClipboardCheck,
 } from "lucide-react";
 
 import { useTheme } from "../context/ThemeContext";
@@ -45,20 +45,22 @@ const iconMap = {
   "shield-check": ShieldCheck,
   "chart-column": ChartColumn,
   settings: Settings,
-  beef: Beef,
   "paw-print": PawPrint,
+  bird: Bird,
   wallet: Wallet,
-  heart: Heart,
   "heart-pulse": HeartPulse,
-  "clipboard-list": ClipboardList,
+  "clipboard-check": ClipboardCheck,
   "list-checks": ListChecks,
   "trending-up": TrendingUp,
   "trending-down": TrendingDown,
   receipt: Receipt,
   boxes: Boxes,
   package: Package,
+  "package-check": PackageCheck,
+  "package-plus": PackagePlus,
   truck: Truck,
-  tags: Tags,
+  "folder-tree": FolderTree,
+  dna: Dna,
   "arrow-left-right": ArrowLeftRight,
 };
 
@@ -77,11 +79,13 @@ function MainLayout() {
   const navigationItems = navigationByRole[role] || [];
 
   // Find the section containing the current page
-  const activeItem = navigationItems.find(
-    (item) =>
-      location.pathname === item.path ||
-      location.pathname.startsWith(`${item.path}/`),
-  );
+  const activeItem = [...navigationItems]
+    .sort((a, b) => b.path.length - a.path.length)
+    .find(
+      (item) =>
+        location.pathname === item.path ||
+        location.pathname.startsWith(`${item.path}/`),
+    );
 
   // Automatically expand the active page's section
   useEffect(() => {
@@ -89,9 +93,7 @@ function MainLayout() {
   }, [location.pathname, role]);
 
   const handleSectionToggle = (section: string) => {
-    setExpandedSection((current) =>
-      current === section ? null : section,
-    );
+    setExpandedSection((current) => (current === section ? null : section));
   };
 
   const handleLogout = () => {
@@ -102,7 +104,6 @@ function MainLayout() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-
       {/* Header */}
       <header
         className="h-16 shrink-0 bg-white dark:bg-gray-900
@@ -120,35 +121,24 @@ function MainLayout() {
 
           <div className="flex items-center gap-2 text-green-800 dark:text-green-400">
             <Sprout size={28} />
-            <span className="font-bold text-lg">
-              Farm Management
-            </span>
+            <span className="font-bold text-lg">Farm Management</span>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
             title={
-              theme === "light"
-                ? "Switch to dark mode"
-                : "Switch to light mode"
+              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
             }
             aria-label={
-              theme === "light"
-                ? "Switch to dark mode"
-                : "Switch to light mode"
+              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
             }
             className="p-2 rounded-lg text-gray-600 dark:text-gray-300
             hover:bg-gray-100 dark:hover:bg-gray-800 transition"
           >
-            {theme === "light" ? (
-              <Moon size={20} />
-            ) : (
-              <Sun size={20} />
-            )}
+            {theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
           </button>
 
           {/* User Information */}
@@ -171,16 +161,13 @@ function MainLayout() {
             dark:hover:text-red-400 transition"
           >
             <LogOut size={19} />
-            <span className="hidden sm:block text-sm">
-              Logout
-            </span>
+            <span className="hidden sm:block text-sm">Logout</span>
           </button>
         </div>
       </header>
 
       {/* Application Body */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
-
         {/* Mobile Overlay */}
         {sidebarOpen && (
           <div
@@ -217,7 +204,6 @@ function MainLayout() {
 
               return (
                 <div key={item.path}>
-
                   {/* Section Heading */}
                   {showSectionHeading && item.section && (
                     <button
@@ -283,8 +269,8 @@ function MainLayout() {
         px-6 flex items-center justify-center z-30"
       >
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          © {new Date().getFullYear()} Farm Management System.
-          All rights reserved.
+          © {new Date().getFullYear()} Farm Management System. All rights
+          reserved.
         </p>
       </footer>
     </div>
