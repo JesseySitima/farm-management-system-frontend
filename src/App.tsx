@@ -24,6 +24,9 @@ import Vaccinations from "./pages/vaccinations/Vaccinations";
 import Shops from "./pages/shops/Shops";
 import ProductInventory from "./pages/product-inventory/ProductInventory";
 import SalesPersonStock from "./pages/sales-person/SalesPersonStock";
+import NewSale from "./pages/sales-person/NewSale";
+import SalesHistory from "./pages/sales-person/SalesHistory";
+
 
 function App() {
   return (
@@ -65,6 +68,8 @@ function App() {
             />
             <Route path="/product-inventory" element={<ProductInventory />} />
             <Route path="/shop-stock" element={<SalesPersonStock />} />
+            <Route path="/sales/new" element={<NewSale />} />
+            <Route path="/sales" element={<SalesHistory />} />
           </Route>
         </Route>
 
