@@ -4,6 +4,7 @@ import api from "./api";
 export interface Shop {
   id: string;
   name: string;
+    shop_code?: string | null;
   description?: string | null;
   location: string;
   district?: string | null;
