@@ -33,6 +33,7 @@ import {
   Dna,
   ClipboardCheck,
   Syringe,
+  Store,
 } from "lucide-react";
 
 import { useTheme } from "../context/ThemeContext";
@@ -64,6 +65,7 @@ const iconMap = {
   dna: Dna,
   "arrow-left-right": ArrowLeftRight,
   syringe: Syringe,
+  store: Store,
 };
 
 function MainLayout() {

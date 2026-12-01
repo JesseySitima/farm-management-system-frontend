@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
@@ -18,10 +17,11 @@ import Suppliers from "./pages/inventory/Suppliers";
 import InventoryItems from "./pages/inventory/InventoryItems";
 import StockReceiving from "./pages/inventory/StockReceiving";
 import StockMovements from "./pages/inventory/StockMovements";
-import Inventory from './pages/inventory/Inventory'
+import Inventory from "./pages/inventory/Inventory";
 import Products from "./pages/collections/Product";
-import ProductCollections from './pages/collections/ProductCollections'
+import ProductCollections from "./pages/collections/ProductCollections";
 import Vaccinations from "./pages/vaccinations/Vaccinations";
+import Shops from "./pages/shops/Shops";
 
 function App() {
   return (
@@ -40,7 +40,7 @@ function App() {
             <Route path="/livestock" element={<LivestockPage />} />
             <Route path="/flocks" element={<Flocks />} />
             <Route path="/vaccinations" element={<Vaccinations />} />
-
+            <Route path="/shops" element={<Shops />} />
             <Route
               path="/inventory/categories"
               element={<InventoryCategoriesPage />}
@@ -56,8 +56,11 @@ function App() {
               element={<StockMovements />}
             />
             <Route path="/inventory" element={<Inventory />} />
-            <Route path="/products" element={<Products/>} />
-            <Route path="/product-collections" element={<ProductCollections />} />
+            <Route path="/products" element={<Products />} />
+            <Route
+              path="/product-collections"
+              element={<ProductCollections />}
+            />
           </Route>
         </Route>
 
