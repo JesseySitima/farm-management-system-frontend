@@ -6,6 +6,7 @@ export type UserRole =
   | 'Farm Worker'
   | 'Accountant'
   | 'Storekeeper'
+  | "Sales Officer";
 
 export interface User {
   id: string

@@ -34,6 +34,7 @@ import {
   ClipboardCheck,
   Syringe,
   Store,
+  ShoppingCart
 } from "lucide-react";
 
 import { useTheme } from "../context/ThemeContext";
@@ -66,6 +67,7 @@ const iconMap = {
   "arrow-left-right": ArrowLeftRight,
   syringe: Syringe,
   store: Store,
+  shoppingCart: ShoppingCart
 };
 
 function MainLayout() {

@@ -64,13 +64,13 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Collections",
       path: "/product-collections",
       icon: "package-check",
-      section: "Collections Management",
+      section: "Products Management",
     },
     {
       label: "Product Inventory",
       path: "/product-inventory",
       icon: "boxes",
-      section: "Collections Management",
+      section: "Products Management",
     },
     {
       label: "Shops",
@@ -331,6 +331,44 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Stock Reports",
       path: "/reports",
+      icon: "chart-column",
+      section: "Reports & Analytics",
+    },
+  ],
+    "Sales Officer": [
+    {
+      label: "Dashboard",
+      path: "/dashboard",
+      icon: "layout-dashboard",
+      section: "Overview",
+    },
+    {
+      label: "New Sale",
+      path: "/sales/new",
+      icon: "shoppingCart",
+      section: "Sales Management",
+    },
+    {
+      label: "Sales History",
+      path: "/sales",
+      icon: "receipt",
+      section: "Sales Management",
+    },
+    {
+      label: "Shop Stock",
+      path: "/shop-stock",
+      icon: "package",
+      section: "Shop Management",
+    },
+    {
+      label: "Customers",
+      path: "/customers",
+      icon: "users",
+      section: "Customer Management",
+    },
+    {
+      label: "My Sales Reports",
+      path: "/my-sales-reports",
       icon: "chart-column",
       section: "Reports & Analytics",
     },
