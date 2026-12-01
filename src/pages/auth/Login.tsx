@@ -7,7 +7,6 @@ import {
   Lock,
   ArrowRight,
   Loader2,
-  Activity,
 } from "lucide-react";
 import { login } from "../../services/auth";
 
@@ -83,44 +82,13 @@ function Login() {
               </span>
             </h1>
 
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-emerald-100/80">
-              Monitor field operations, track crop health, and streamline daily
-              agronomic decisions from one unified workspace.
-            </p>
-
             {/* Decorative Glass Telemetry Cards */}
-            <div className="mt-10 grid max-w-md grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-                <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
-                  <Activity size={14} />
-                  <span>Field Operations</span>
-                </div>
-                <p className="mt-1.5 text-lg font-semibold text-white">
-                  Real-time Sync
-                </p>
-                <p className="text-xs text-emerald-100/60">
-                  Unified crop & resource logs
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-                <div className="flex items-center gap-2 text-xs font-medium text-amber-300">
-                  <Sprout size={14} />
-                  <span>Yield Insights</span>
-                </div>
-                <p className="mt-1.5 text-lg font-semibold text-white">
-                  Data-Driven
-                </p>
-                <p className="text-xs text-emerald-100/60">
-                  Seasonal analytics & forecasting
-                </p>
-              </div>
-            </div>
+           
           </div>
 
           {/* Desktop Footer Note */}
           <p className="hidden text-xs tracking-wider text-emerald-200/60 uppercase lg:block">
-            Precision Farm Operations Suite
+            Jessey@2026
           </p>
         </div>
 
@@ -224,7 +192,7 @@ function Login() {
                   </>
                 ) : (
                   <>
-                    <span>Sign in to Dashboard</span>
+                    <span>Sign in</span>
                     <ArrowRight
                       size={18}
                       className="transition-transform group-hover:translate-x-1"
