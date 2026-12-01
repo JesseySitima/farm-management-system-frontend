@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   X,
@@ -13,12 +12,14 @@ import {
   UserPlus,
   Trash2,
   Loader2,
+  Tag,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import type { Shop } from "../../../services/shops";
 import { useShopUsers } from "../../../hooks/useShopUsers";
 import AssignShopUserModal from "./AssignShopUserModal";
+import ShopProductPricing from "./ShopProductPricing";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 
 interface ViewShopModalProps {
@@ -27,23 +28,20 @@ interface ViewShopModalProps {
 }
 
 function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
-  const [activeTab, setActiveTab] = useState<"details" | "users">("details");
+  const [activeTab, setActiveTab] = useState<"details" | "users" | "pricing">(
+    "details",
+  );
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignmentToRemove, setAssignmentToRemove] = useState<string | null>(
-    null
+    null,
   );
   const [removing, setRemoving] = useState(false);
 
-  const {
-    assignments,
-    loading,
-    error,
-    fetchAssignments,
-    removeAssignment,
-  } = useShopUsers();
+  const { assignments, loading, error, fetchAssignments, removeAssignment } =
+    useShopUsers();
 
   const shopAssignments = assignments.filter(
-    (assignment) => assignment.shop_id === shop.id
+    (assignment) => assignment.shop_id === shop.id,
   );
 
   const formatDate = (date?: string) => {
@@ -68,7 +66,7 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
       setAssignmentToRemove(null);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to remove user"
+        error instanceof Error ? error.message : "Failed to remove user",
       );
     } finally {
       setRemoving(false);
@@ -102,12 +100,14 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-900">
-
           {/* Header */}
           <div className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-green-100 p-2 dark:bg-green-900/30">
-                <Store size={22} className="text-green-700 dark:text-green-400" />
+                <Store
+                  size={22}
+                  className="text-green-700 dark:text-green-400"
+                />
               </div>
 
               <div>
@@ -143,6 +143,18 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
               <Store size={17} />
               Shop Details
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pricing")}
+              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
+                activeTab === "pricing"
+                  ? "border-green-600 text-green-600"
+                  : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+              }`}
+            >
+              <Tag size={17} />
+              Product Pricing
+            </button>
 
             <button
               type="button"
@@ -163,10 +175,8 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-6">
-
             {activeTab === "details" && (
               <div className="space-y-6">
-
                 {/* Shop Profile */}
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
@@ -203,8 +213,16 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </h3>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <DetailItem label="Location" value={shop.location} icon={MapPin} />
-                    <DetailItem label="District" value={shop.district} icon={Map} />
+                    <DetailItem
+                      label="Location"
+                      value={shop.location}
+                      icon={MapPin}
+                    />
+                    <DetailItem
+                      label="District"
+                      value={shop.district}
+                      icon={Map}
+                    />
                     <DetailItem label="Region" value={shop.region} icon={Map} />
                   </div>
                 </div>
@@ -216,9 +234,21 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </h3>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <DetailItem label="Contact Person" value={shop.contact_person} icon={User} />
-                    <DetailItem label="Phone Number" value={shop.phone} icon={Phone} />
-                    <DetailItem label="Email Address" value={shop.email} icon={Mail} />
+                    <DetailItem
+                      label="Contact Person"
+                      value={shop.contact_person}
+                      icon={User}
+                    />
+                    <DetailItem
+                      label="Phone Number"
+                      value={shop.phone}
+                      icon={Phone}
+                    />
+                    <DetailItem
+                      label="Email Address"
+                      value={shop.email}
+                      icon={Mail}
+                    />
                   </div>
                 </div>
 
@@ -247,7 +277,6 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
 
             {activeTab === "users" && (
               <div className="space-y-5">
-
                 {/* Assigned Users Header */}
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
@@ -355,6 +384,12 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </div>
                 )}
               </div>
+            )}
+            {activeTab === "pricing" && (
+              <ShopProductPricing
+                shopId={shop.id}
+                isShopActive={shop.is_active}
+              />
             )}
           </div>
 
