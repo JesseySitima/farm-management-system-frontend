@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   X,
@@ -12,6 +13,7 @@ import {
   UserPlus,
   Trash2,
   Loader2,
+  Receipt,
   Tag,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +22,7 @@ import type { Shop } from "../../../services/shops";
 import { useShopUsers } from "../../../hooks/useShopUsers";
 import AssignShopUserModal from "./AssignShopUserModal";
 import ShopProductPricing from "./ShopProductPricing";
+import ShopSales from "./ShopSales";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 
 interface ViewShopModalProps {
@@ -28,9 +31,10 @@ interface ViewShopModalProps {
 }
 
 function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
-  const [activeTab, setActiveTab] = useState<"details" | "users" | "pricing">(
-    "details",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "details" | "users" | "pricing" | "sales"
+  >("details");
+
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignmentToRemove, setAssignmentToRemove] = useState<string | null>(
     null,
@@ -99,7 +103,7 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-900">
+        <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-900">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
             <div className="flex items-center gap-3">
@@ -130,11 +134,11 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b border-gray-200 px-6 dark:border-gray-800">
+          <div className="flex shrink-0 overflow-x-auto border-b border-gray-200 px-4 dark:border-gray-800 sm:px-6">
             <button
               type="button"
               onClick={() => setActiveTab("details")}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
+              className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
                 activeTab === "details"
                   ? "border-green-600 text-green-600"
                   : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
@@ -143,10 +147,11 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
               <Store size={17} />
               Shop Details
             </button>
+
             <button
               type="button"
               onClick={() => setActiveTab("pricing")}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
+              className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
                 activeTab === "pricing"
                   ? "border-green-600 text-green-600"
                   : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
@@ -159,7 +164,7 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
             <button
               type="button"
               onClick={() => setActiveTab("users")}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
+              className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
                 activeTab === "users"
                   ? "border-green-600 text-green-600"
                   : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
@@ -167,17 +172,31 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
             >
               <Users size={17} />
               Assigned Users
+
               <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">
                 {shopAssignments.length}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("sales")}
+              className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
+                activeTab === "sales"
+                  ? "border-green-600 text-green-600"
+                  : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+              }`}
+            >
+              <Receipt size={17} />
+              Sales
             </button>
           </div>
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-6">
+            {/* Shop Details */}
             {activeTab === "details" && (
               <div className="space-y-6">
-                {/* Shop Profile */}
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -218,12 +237,18 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                       value={shop.location}
                       icon={MapPin}
                     />
+
                     <DetailItem
                       label="District"
                       value={shop.district}
                       icon={Map}
                     />
-                    <DetailItem label="Region" value={shop.region} icon={Map} />
+
+                    <DetailItem
+                      label="Region"
+                      value={shop.region}
+                      icon={Map}
+                    />
                   </div>
                 </div>
 
@@ -239,11 +264,13 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                       value={shop.contact_person}
                       icon={User}
                     />
+
                     <DetailItem
                       label="Phone Number"
                       value={shop.phone}
                       icon={Phone}
                     />
+
                     <DetailItem
                       label="Email Address"
                       value={shop.email}
@@ -275,14 +302,15 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
               </div>
             )}
 
+            {/* Assigned Users */}
             {activeTab === "users" && (
               <div className="space-y-5">
-                {/* Assigned Users Header */}
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white">
                       Assigned Users
                     </h3>
+
                     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                       Manage users working at {shop.name}.
                     </p>
@@ -299,7 +327,6 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </button>
                 </div>
 
-                {/* Loading */}
                 {loading && (
                   <div className="flex justify-center py-12 text-gray-500">
                     <Loader2 size={22} className="mr-2 animate-spin" />
@@ -307,10 +334,10 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </div>
                 )}
 
-                {/* Error */}
                 {!loading && error && (
                   <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
                     {error}
+
                     <button
                       type="button"
                       onClick={fetchAssignments}
@@ -321,7 +348,6 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </div>
                 )}
 
-                {/* Empty State */}
                 {!loading && !error && shopAssignments.length === 0 && (
                   <div className="rounded-xl border border-dashed border-gray-300 py-12 text-center dark:border-gray-700">
                     <Users size={35} className="mx-auto mb-3 text-gray-400" />
@@ -336,7 +362,6 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                   </div>
                 )}
 
-                {/* Users List */}
                 {!loading && !error && shopAssignments.length > 0 && (
                   <div className="space-y-3">
                     {shopAssignments.map((assignment) => (
@@ -385,11 +410,18 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                 )}
               </div>
             )}
+
+            {/* Product Pricing */}
             {activeTab === "pricing" && (
               <ShopProductPricing
                 shopId={shop.id}
                 isShopActive={shop.is_active}
               />
+            )}
+
+            {/* Shop Sales */}
+            {activeTab === "sales" && (
+              <ShopSales shopId={shop.id} shopName={shop.name} />
             )}
           </div>
 

@@ -7,7 +7,6 @@ import {
   Lock,
   ArrowRight,
   Loader2,
-  SunMedium,
   Activity,
 } from "lucide-react";
 import { login } from "../../services/auth";
