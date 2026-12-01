@@ -22,6 +22,7 @@ import Products from "./pages/collections/Product";
 import ProductCollections from "./pages/collections/ProductCollections";
 import Vaccinations from "./pages/vaccinations/Vaccinations";
 import Shops from "./pages/shops/Shops";
+import ProductInventory from "./pages/product-inventory/ProductInventory";
 
 function App() {
   return (
@@ -61,6 +62,7 @@ function App() {
               path="/product-collections"
               element={<ProductCollections />}
             />
+            <Route path="/product-inventory" element={<ProductInventory />} />
           </Route>
         </Route>
 

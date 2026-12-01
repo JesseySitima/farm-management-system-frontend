@@ -67,11 +67,18 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Collections Management",
     },
     {
+      label: "Product Inventory",
+      path: "/product-inventory",
+      icon: "boxes",
+      section: "Collections Management",
+    },
+    {
       label: "Shops",
       path: "/shops",
       icon: "store",
       section: "Shop Management",
     },
+
     {
       label: "Livestock",
       path: "/livestock",
