@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import {
   Search,
@@ -51,6 +50,12 @@ function TransferManagement({
       month: "short",
       year: "numeric",
     });
+  };
+  const getTransferDiscrepancy = (transfer: ProductTransfer) => {
+    return (transfer.items || []).reduce(
+      (total, item) => total + Math.abs(Number(item.discrepancy_quantity ?? 0)),
+      0,
+    );
   };
 
   const getStatusStyle = (status: string) => {
@@ -135,6 +140,7 @@ function TransferManagement({
                 "From Farm",
                 "To Shop",
                 "Products",
+                "Discrepancy",
                 "Created",
                 "Status",
               ].map((heading) => (
@@ -151,7 +157,7 @@ function TransferManagement({
           <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-5 py-12 text-center">
+                <td colSpan={7} className="px-5 py-12 text-center">
                   <Loader2 className="mx-auto h-6 w-6 animate-spin text-green-600" />
                   <p className="mt-2 text-sm text-gray-500">
                     Loading transfers...
@@ -198,6 +204,29 @@ function TransferManagement({
                       <Package className="h-4 w-4 text-gray-400" />
                       {transfer.items?.length || 0} products
                     </div>
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-4">
+                    {(() => {
+                      const discrepancy = getTransferDiscrepancy(transfer);
+
+                      if (transfer.status.toLowerCase() !== "received") {
+                        return (
+                          <span className="text-xs text-gray-400 dark:text-gray-500">
+                            Pending receipt
+                          </span>
+                        );
+                      }
+
+                      return discrepancy > 0 ? (
+                        <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                          {discrepancy} units
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                          No discrepancy
+                        </span>
+                      );
+                    })()}
                   </td>
 
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
