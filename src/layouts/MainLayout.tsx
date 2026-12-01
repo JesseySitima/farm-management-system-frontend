@@ -32,6 +32,7 @@ import {
   FolderTree,
   Dna,
   ClipboardCheck,
+  Syringe,
 } from "lucide-react";
 
 import { useTheme } from "../context/ThemeContext";
@@ -62,6 +63,7 @@ const iconMap = {
   "folder-tree": FolderTree,
   dna: Dna,
   "arrow-left-right": ArrowLeftRight,
+  syringe: Syringe,
 };
 
 function MainLayout() {

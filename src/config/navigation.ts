@@ -1,4 +1,3 @@
-
 import type { UserRole } from "../types/auth";
 
 export interface NavigationItem {
@@ -78,6 +77,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       path: "/flocks",
       icon: "bird",
       section: "Livestock Management",
+    },
+    {
+      label: "Vaccinations",
+      path: "/vaccinations",
+      icon: "syringe",
+      section: "Livestock Health",
     },
     {
       label: "Finances",

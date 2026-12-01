@@ -21,6 +21,7 @@ import StockMovements from "./pages/inventory/StockMovements";
 import Inventory from './pages/inventory/Inventory'
 import Products from "./pages/collections/Product";
 import ProductCollections from './pages/collections/ProductCollections'
+import Vaccinations from "./pages/vaccinations/Vaccinations";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
             <Route path="/species" element={<SpeciesPage />} />
             <Route path="/livestock" element={<LivestockPage />} />
             <Route path="/flocks" element={<Flocks />} />
+            <Route path="/vaccinations" element={<Vaccinations />} />
 
             <Route
               path="/inventory/categories"
