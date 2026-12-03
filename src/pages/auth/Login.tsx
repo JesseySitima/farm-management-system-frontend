@@ -2,11 +2,11 @@ import { useState } from "react";
 import {
   Eye,
   EyeOff,
-  Sprout,
   Mail,
   Lock,
   ArrowRight,
   Loader2,
+
 } from "lucide-react";
 import { login } from "../../services/auth";
 
@@ -36,7 +36,7 @@ function Login() {
       }
     } catch (err: any) {
       setError(
-        err.response?.data?.message || "Unable to connect to the server."
+        err.response?.data?.message || "Unable to connect to the server.",
       );
     } finally {
       setLoading(false);
@@ -44,63 +44,68 @@ function Login() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-emerald-950 text-white selection:bg-emerald-400 selection:text-emerald-950">
-      {/* Full-Bleed Custom Background Image */}
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#031407] text-white selection:bg-[#028619] selection:text-white">
+      {/* Full-Bleed Background Image */}
       <div
-        className="absolute inset-0 scale-105 bg-cover bg-center bg-no-repeat transition-transform duration-1000"
+        className="fixed inset-0 scale-105 bg-cover bg-center bg-no-repeat"
         style={{
           backgroundImage: `url('/images/farm-bg.jpg')`,
         }}
       />
 
-      {/* Layered Atmospheric Gradients for Contrast & Depth */}
-      <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/85 via-emerald-950/65 to-stone-950/90" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.18),transparent_55%)]" />
+      {/* Atmospheric Overlays Tuned to #028619 */}
+      <div className="fixed inset-0 bg-gradient-to-br from-[#021a06]/90 via-[#04240a]/75 to-neutral-950/95" />
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_top_right,rgba(2,134,25,0.28),transparent_55%)]" />
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(2,134,25,0.20),transparent_50%)]" />
 
-      {/* Main Content Container */}
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col justify-between px-6 py-8 lg:flex-row lg:items-center lg:px-12">
-        {/* Left Editorial Hero Section */}
-        <div className="flex flex-col justify-between lg:h-[620px] lg:w-1/2 lg:pr-12">
-          {/* Brand Pill */}
-          <div className="inline-flex w-fit items-center gap-3 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-md">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-400 text-emerald-950 shadow-sm">
-              <Sprout size={18} strokeWidth={2.5} />
+      {/* Main Responsive Layout */}
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col justify-between px-4 py-6 sm:px-8 sm:py-10 lg:flex-row lg:items-center lg:px-12">
+        {/* Left Brand Section */}
+        <div className="flex flex-col items-center justify-center text-center lg:min-h-[600px] lg:w-1/2 lg:pr-12">
+          {/* Brand Identity */}
+          <div className="flex flex-col items-center">
+            {/* Company Logo */}
+            <div className="h-72 w-72 sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]">
+              <img
+                src="/assets/images/logo2.png"
+                alt="Farm Management Logo"
+                className="block h-full w-full object-contain"
+              />
             </div>
-            <span className="text-sm font-semibold tracking-wide text-emerald-50">
-              Farm Management
-            </span>
+
+            {/* Company Name */}
+            <div className="-mt-8 flex flex-col items-center sm:-mt-10 lg:-mt-12">
+              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Yakumudzi Investiment
+              </h1>
+
+              <p className="mt-4 text-xs font-semibold tracking-[0.25em] text-[#4ade80] uppercase sm:text-sm">
+                Enterprise Portal
+              </p>
+            </div>
           </div>
-
-          {/* Main Headline (Desktop) */}
-          <div className="my-10 hidden lg:block">
-           
-
-            <h1 className="text-5xl font-bold tracking-tight text-white xl:text-6xl xl:leading-[1.1]">
-              Farming smarter.
-              <span className="mt-1 block bg-gradient-to-r from-emerald-300 via-lime-200 to-amber-200 bg-clip-text text-transparent">
-                Managing better.
-              </span>
-            </h1>
-
-            {/* Decorative Glass Telemetry Cards */}
-           
-          </div>
-
-          {/* Desktop Footer Note */}
-          <p className="hidden text-xs tracking-wider text-emerald-200/60 uppercase lg:block">
-            Jessey@2026
-          </p>
         </div>
-
         {/* Right Frosted Glass Login Card */}
-        <div className="my-auto flex w-full justify-center lg:w-1/2 lg:justify-end">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-stone-950/60 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-10">
-            <div className="mb-8">
-              <h2 className="text-3xl font-bold tracking-tight text-white">
+        <div className="my-auto flex w-full justify-center py-6 sm:py-8 lg:w-1/2 lg:justify-end lg:py-0">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/75 p-6 shadow-2xl shadow-black/70 backdrop-blur-2xl sm:p-10">
+            {/* Top Brand Accent Bar */}
+            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#028619] via-[#22c55e] to-[#028619]" />
+
+            {/* Card Header with Centered Logo Badge for Small Screens */}
+            <div className="mb-7 text-center sm:text-left">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-md sm:mx-0 lg:hidden">
+                <img
+                  src="/images/logo.png"
+                  alt="Company Logo"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Welcome back
               </h2>
-              <p className="mt-2 text-sm text-emerald-100/70">
-                Sign in to access your farm management dashboard.
+              <p className="mt-1.5 text-sm text-neutral-300/80">
+                Sign in to access your farm management system.
               </p>
             </div>
 
@@ -119,14 +124,14 @@ function Login() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-xs font-semibold tracking-wider text-emerald-100/80 uppercase"
+                  className="mb-2 block text-xs font-semibold tracking-wider text-neutral-300 uppercase"
                 >
                   Email address
                 </label>
                 <div className="group relative">
                   <Mail
                     size={18}
-                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-emerald-200/50 transition-colors group-focus-within:text-emerald-400"
+                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-400 transition-colors group-focus-within:text-[#22c55e]"
                   />
                   <input
                     id="email"
@@ -135,7 +140,7 @@ function Login() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
                     required
-                    className="w-full rounded-xl border border-white/15 bg-white/5 py-3.5 pr-4 pl-11 text-sm text-white transition-all outline-none placeholder:text-white/35 focus:border-emerald-400/70 focus:bg-white/10 focus:ring-4 focus:ring-emerald-400/15"
+                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3.5 pr-4 pl-11 text-sm text-white transition-all outline-none placeholder:text-neutral-500 focus:border-[#028619] focus:bg-white/[0.1] focus:ring-4 focus:ring-[#028619]/30"
                   />
                 </div>
               </div>
@@ -145,7 +150,7 @@ function Login() {
                 <div className="mb-2 flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="block text-xs font-semibold tracking-wider text-emerald-100/80 uppercase"
+                    className="block text-xs font-semibold tracking-wider text-neutral-300 uppercase"
                   >
                     Password
                   </label>
@@ -154,7 +159,7 @@ function Login() {
                 <div className="group relative">
                   <Lock
                     size={18}
-                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-emerald-200/50 transition-colors group-focus-within:text-emerald-400"
+                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-400 transition-colors group-focus-within:text-[#22c55e]"
                   />
                   <input
                     id="password"
@@ -163,7 +168,7 @@ function Login() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className="w-full rounded-xl border border-white/15 bg-white/5 py-3.5 pr-12 pl-11 text-sm text-white transition-all outline-none placeholder:text-white/35 focus:border-emerald-400/70 focus:bg-white/10 focus:ring-4 focus:ring-emerald-400/15"
+                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3.5 pr-12 pl-11 text-sm text-white transition-all outline-none placeholder:text-neutral-500 focus:border-[#028619] focus:bg-white/[0.1] focus:ring-4 focus:ring-[#028619]/30"
                   />
 
                   <button
@@ -172,18 +177,18 @@ function Login() {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute top-1/2 right-3.5 -translate-y-1/2 rounded-lg p-1 text-emerald-200/60 transition hover:bg-white/10 hover:text-white"
+                    className="absolute top-1/2 right-3.5 -translate-y-1/2 rounded-lg p-1.5 text-neutral-400 transition hover:bg-white/10 hover:text-white"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
 
-              {/* Submit Button */}
+              {/* Submit Button in Client Primary #028619 */}
               <button
                 type="submit"
                 disabled={loading}
-                className="group relative mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-lime-400 py-3.5 text-sm font-bold text-emerald-950 shadow-lg shadow-emerald-500/25 transition-all hover:from-emerald-300 hover:to-lime-300 hover:shadow-emerald-400/40 focus:ring-4 focus:ring-emerald-400/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="group relative mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#028619] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#028619]/35 transition-all hover:bg-[#029e1d] hover:shadow-[#028619]/50 focus:ring-4 focus:ring-[#028619]/40 focus:outline-none active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -202,10 +207,12 @@ function Login() {
               </button>
             </form>
 
-            <p className="mt-8 text-center text-xs text-emerald-100/45">
-              © {new Date().getFullYear()} Farm Management System. All rights
-              reserved.
-            </p>
+            <div className="mt-8 border-t border-white/10 pt-5 text-center">
+              <p className="text-xs text-neutral-400">
+                © {new Date().getFullYear()} Farm Management System. All rights
+                reserved.
+              </p>
+            </div>
           </div>
         </div>
       </div>
