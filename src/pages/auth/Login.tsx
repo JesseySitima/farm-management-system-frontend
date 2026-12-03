@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  ArrowRight,
-  Loader2,
-
-} from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 import { login } from "../../services/auth";
 
 function Login() {
@@ -65,7 +57,7 @@ function Login() {
           {/* Brand Identity */}
           <div className="flex flex-col items-center">
             {/* Company Logo */}
-            <div className="h-72 w-72 sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]">
+            <div className="h-36 w-36 sm:h-48 sm:w-48 md:h-56 md:w-56 lg:h-[380px] lg:w-[380px]">
               <img
                 src="/assets/images/logo2.png"
                 alt="Farm Management Logo"
@@ -93,14 +85,6 @@ function Login() {
 
             {/* Card Header with Centered Logo Badge for Small Screens */}
             <div className="mb-7 text-center sm:text-left">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-md sm:mx-0 lg:hidden">
-                <img
-                  src="/images/logo.png"
-                  alt="Company Logo"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Welcome back
               </h2>
