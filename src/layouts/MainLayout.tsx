@@ -141,7 +141,7 @@ function MainLayout() {
               type="button"
               onClick={() => setSidebarOpen(!sidebarOpen)}
               aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200/80 bg-gray-50 text-gray-700 transition hover:border-[#028619]/40 hover:bg-[#028619]/10 hover:text-[#028619] md:hidden dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-200 dark:hover:text-[#4ade80]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200/80 bg-gray-50 text-gray-700 transition hover:border-[#028619]/40 hover:bg-[#028619]/10 hover:text-[#028619] xl:hidden dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-200 dark:hover:text-[#4ade80]"
             >
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -280,15 +280,15 @@ function MainLayout() {
         {/* Mobile Overlay */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 top-[67px] bottom-14 z-20 bg-black/40 backdrop-blur-xs md:hidden"
+            className="fixed inset-0 top-[67px] bottom-14 z-20 bg-black/40 backdrop-blur-xs xl:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         {/* Sidebar */}
         <aside
-          className={`fixed top-[67px] bottom-14 z-20 flex w-64 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white p-4 transition-transform duration-200 md:static dark:border-gray-800 dark:bg-gray-900 ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          className={`fixed top-[67px] bottom-14 z-20 flex w-64 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white p-4 transition-transform duration-200 xl:static xl:translate-x-0 dark:border-gray-800 dark:bg-gray-900 ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <nav className="space-y-4">
@@ -362,3 +362,4 @@ function MainLayout() {
 }
 
 export default MainLayout;
+ 

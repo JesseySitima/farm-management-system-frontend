@@ -61,6 +61,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Farm Management",
     },
     {
+      label: "Employees",
+      path: "/employees",
+      icon: "users",
+      section: "Staff Management",
+    },
+    {
       label: "Collections",
       path: "/product-collections",
       icon: "package-check",
@@ -335,7 +341,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Reports & Analytics",
     },
   ],
-    "Sales Officer": [
+  "Sales Officer": [
     {
       label: "Dashboard",
       path: "/dashboard",

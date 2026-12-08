@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
@@ -8,6 +9,7 @@ import MainLayout from "./layouts/MainLayout";
 
 import UsersPage from "./pages/users/Users";
 import FarmsPage from "./pages/farms/Farms";
+import EmployeesPage from "./pages/employees/EmployeesPage";
 import SpeciesPage from "./pages/species/Species";
 import LivestockPage from "./pages/livestock/Livestock";
 import Flocks from "./pages/flocks/Flocks";
@@ -27,7 +29,6 @@ import SalesPersonStock from "./pages/sales-person/SalesPersonStock";
 import NewSale from "./pages/sales-person/NewSale";
 import SalesHistory from "./pages/sales-person/SalesHistory";
 
-
 function App() {
   return (
     <BrowserRouter>
@@ -41,11 +42,13 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/farms" element={<FarmsPage />} />
+            <Route path="/employees" element={<EmployeesPage />} />
             <Route path="/species" element={<SpeciesPage />} />
             <Route path="/livestock" element={<LivestockPage />} />
             <Route path="/flocks" element={<Flocks />} />
             <Route path="/vaccinations" element={<Vaccinations />} />
             <Route path="/shops" element={<Shops />} />
+
             <Route
               path="/inventory/categories"
               element={<InventoryCategoriesPage />}

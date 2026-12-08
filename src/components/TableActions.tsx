@@ -1,19 +1,25 @@
 
-import { Eye, Pencil, Trash2 } from 'lucide-react'
+import {
+  Eye,
+  Pencil,
+  Trash2,
+  UserRoundCog,
+} from "lucide-react";
 
 interface TableActionsProps {
-  onView?: () => void
-  onEdit?: () => void
-  onDelete?: () => void
+  onView?: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  onAssign?: () => void;
 }
 
 function TableActions({
   onView,
   onEdit,
   onDelete,
+  onAssign,
 }: TableActionsProps) {
-  const buttonClass =
-    'rounded-lg p-2 transition-colors'
+  const buttonClass = "rounded-lg p-2 transition-colors";
 
   return (
     <div className="flex items-center justify-end gap-2">
@@ -41,6 +47,18 @@ function TableActions({
         </button>
       )}
 
+      {onAssign && (
+        <button
+          type="button"
+          onClick={onAssign}
+          title="Manage Assignments"
+          aria-label="Manage Assignments"
+          className={`${buttonClass} text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/20`}
+        >
+          <UserRoundCog size={17} />
+        </button>
+      )}
+
       {onDelete && (
         <button
           type="button"
@@ -53,7 +71,7 @@ function TableActions({
         </button>
       )}
     </div>
-  )
+  );
 }
 
-export default TableActions
+export default TableActions;
