@@ -67,6 +67,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Staff Management",
     },
     {
+      label: "Cash Advances",
+      path: "/employee-cash-advances",
+      icon: "wallet",
+      section: "Staff Management",
+    },
+    {
       label: "Collections",
       path: "/product-collections",
       icon: "package-check",

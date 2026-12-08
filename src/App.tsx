@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
@@ -28,6 +27,7 @@ import ProductInventory from "./pages/product-inventory/ProductInventory";
 import SalesPersonStock from "./pages/sales-person/SalesPersonStock";
 import NewSale from "./pages/sales-person/NewSale";
 import SalesHistory from "./pages/sales-person/SalesHistory";
+import EmployeeCashAdvancesPage from "./pages/employees/EmployeeCashAdvancesPage";
 
 function App() {
   return (
@@ -43,6 +43,10 @@ function App() {
             <Route path="/users" element={<UsersPage />} />
             <Route path="/farms" element={<FarmsPage />} />
             <Route path="/employees" element={<EmployeesPage />} />
+            <Route
+              path="/employee-cash-advances"
+              element={<EmployeeCashAdvancesPage />}
+            />
             <Route path="/species" element={<SpeciesPage />} />
             <Route path="/livestock" element={<LivestockPage />} />
             <Route path="/flocks" element={<Flocks />} />
