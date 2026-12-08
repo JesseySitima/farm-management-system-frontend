@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import {
   Wallet,
-  Users,
   Plus,
   Search,
   RefreshCw,
@@ -248,7 +247,7 @@ function EmployeeCashAdvancesPage() {
       </div>
 
       {/* SUMMARY CARDS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           title="Total Advances"
           value={`MWK ${formatAmount(summary?.total_advances)}`}
@@ -269,16 +268,9 @@ function EmployeeCashAdvancesPage() {
           icon={<CircleDollarSign size={22} />}
           iconClass="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
         />
-
-        <StatCard
-          title="Employees Owing"
-          value={summary?.employees_with_advances || 0}
-          icon={<Users size={22} />}
-          iconClass="bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
-        />
       </div>
 
-      {/* PAYMENT STATUS OVERVIEW */}
+      {/* PAYMENT STATUS OVERVIEW 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <PaymentStatusCard
           title="Unpaid Records"
@@ -301,6 +293,7 @@ function EmployeeCashAdvancesPage() {
           style="border-green-200 bg-green-50 text-green-700 dark:border-green-900/40 dark:bg-green-900/10 dark:text-green-400"
         />
       </div>
+      */}
 
       {/* CASH ADVANCES LIST */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -571,33 +564,7 @@ function StatCard({ title, value, icon, iconClass }: StatCardProps) {
   );
 }
 
-// PAYMENT STATUS SUMMARY CARD
-interface PaymentStatusCardProps {
-  title: string;
-  count: number;
-  icon: React.ReactNode;
-  style: string;
-}
 
-function PaymentStatusCard({
-  title,
-  count,
-  icon,
-  style,
-}: PaymentStatusCardProps) {
-  return (
-    <div
-      className={`flex items-center justify-between rounded-xl border p-4 ${style}`}
-    >
-      <div>
-        <p className="text-sm font-medium">{title}</p>
-        <p className="mt-1 text-2xl font-bold">{count}</p>
-      </div>
-
-      {icon}
-    </div>
-  );
-}
 
 // ADVANCE TABLE ROW
 interface AdvanceTableRowProps {
