@@ -52,7 +52,11 @@ export const useEmployeeCashAdvances = (
     } finally {
       setLoading(false);
     }
-  }, [filters.employee_id, filters.category]);
+  }, [
+    filters.employee_id,
+    filters.category,
+    filters.payment_status,
+  ]);
 
   // GET SINGLE ADVANCE
   const fetchAdvanceById = async (
@@ -72,7 +76,7 @@ export const useEmployeeCashAdvances = (
     return advance;
   };
 
-  // UPDATE ADVANCE
+  // UPDATE ADVANCE OR RECORD PAYMENT
   const editAdvance = async (
     id: string,
     advanceData: UpdateEmployeeCashAdvanceData
@@ -91,6 +95,7 @@ export const useEmployeeCashAdvances = (
     await fetchAdvances();
   };
 
+  // INITIAL FETCH AND FILTER CHANGES
   useEffect(() => {
     fetchAdvances();
   }, [fetchAdvances]);

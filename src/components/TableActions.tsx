@@ -4,6 +4,7 @@ import {
   Pencil,
   Trash2,
   UserRoundCog,
+  HandCoins,
 } from "lucide-react";
 
 interface TableActionsProps {
@@ -11,6 +12,7 @@ interface TableActionsProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onAssign?: () => void;
+  onPayment?: () => void;
 }
 
 function TableActions({
@@ -18,6 +20,7 @@ function TableActions({
   onEdit,
   onDelete,
   onAssign,
+  onPayment,
 }: TableActionsProps) {
   const buttonClass = "rounded-lg p-2 transition-colors";
 
@@ -44,6 +47,18 @@ function TableActions({
           className={`${buttonClass} text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/20`}
         >
           <Pencil size={17} />
+        </button>
+      )}
+
+      {onPayment && (
+        <button
+          type="button"
+          onClick={onPayment}
+          title="Record Payment"
+          aria-label="Record Payment"
+          className={`${buttonClass} text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/20`}
+        >
+          <HandCoins size={17} />
         </button>
       )}
 

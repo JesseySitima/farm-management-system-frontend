@@ -8,16 +8,24 @@ export type EmployeeCashAdvanceCategory =
   | "damaged_products"
   | "other";
 
+export type EmployeeCashAdvancePaymentStatus =
+  | "unpaid"
+  | "partially_paid"
+  | "paid";
+
 export interface EmployeeCashAdvance {
   id: string;
   employee_id: string;
   amount: number;
+  amount_paid: number;
+  payment_status: EmployeeCashAdvancePaymentStatus;
   category: EmployeeCashAdvanceCategory;
   reason: string | null;
   advance_date: string;
   created_by: string | null;
   created_at: string;
   updated_at: string;
+
   employees?: Pick<
     Employee,
     | "id"
@@ -39,6 +47,7 @@ export interface CreateEmployeeCashAdvanceData {
 
 export interface UpdateEmployeeCashAdvanceData {
   amount?: number;
+  amount_paid?: number;
   category?: EmployeeCashAdvanceCategory;
   reason?: string | null;
   advance_date?: string;
@@ -47,16 +56,33 @@ export interface UpdateEmployeeCashAdvanceData {
 export interface EmployeeCashAdvanceFilters {
   employee_id?: string;
   category?: EmployeeCashAdvanceCategory;
+  payment_status?: EmployeeCashAdvancePaymentStatus;
 }
 
 export interface EmployeeCashAdvanceSummary {
   total_advances: number;
+  total_paid: number;
+  outstanding_balance: number;
   total_records: number;
   employees_with_advances: number;
+  unpaid_records: number;
+  partially_paid_records: number;
+  paid_records: number;
   employee_totals: {
     employee_id: string;
     total_amount: number;
   }[];
+}
+
+export interface EmployeeCashAdvanceEmployeeSummary {
+  employee_id: string;
+  total_amount: number;
+  total_paid: number;
+  outstanding_balance: number;
+  total_records: number;
+  unpaid_records: number;
+  partially_paid_records: number;
+  paid_records: number;
 }
 
 interface ApiResponse<T> {
@@ -77,6 +103,9 @@ export const getEmployeeCashAdvances = async (
           ? { employee_id: filters.employee_id }
           : {}),
         ...(filters.category ? { category: filters.category } : {}),
+        ...(filters.payment_status
+          ? { payment_status: filters.payment_status }
+          : {}),
       },
     }
   );
@@ -93,6 +122,17 @@ export const getEmployeeCashAdvanceSummary =
 
     return response.data.data;
   };
+
+// GET CASH ADVANCE SUMMARY FOR ONE EMPLOYEE
+export const getEmployeeCashAdvanceSummaryByEmployeeId = async (
+  employeeId: string
+): Promise<EmployeeCashAdvanceEmployeeSummary> => {
+  const response = await api.get<
+    ApiResponse<EmployeeCashAdvanceEmployeeSummary>
+  >(`/employee-cash-advances/employee/${employeeId}/summary`);
+
+  return response.data.data;
+};
 
 // GET SINGLE EMPLOYEE CASH ADVANCE
 export const getEmployeeCashAdvanceById = async (
