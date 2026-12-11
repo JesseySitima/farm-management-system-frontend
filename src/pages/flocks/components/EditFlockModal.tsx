@@ -29,9 +29,7 @@ const EditFlockModal = ({
   const [formData, setFormData] = useState({
     farm_id: flock.farm_id,
     species_id: flock.species_id,
-    flock_code: flock.flock_code,
     breed: flock.breed || '',
-    total_quantity: String(flock.total_quantity),
     male_quantity: String(flock.male_quantity ?? 0),
     female_quantity: String(flock.female_quantity ?? 0),
     purpose: flock.purpose || '',
@@ -41,7 +39,16 @@ const EditFlockModal = ({
 
   const [submitting, setSubmitting] = useState(false)
 
-  // Include the flock's current farm/species even if they are inactive.
+  // Calculate total automatically.
+  const males =
+    formData.male_quantity === '' ? 0 : Number(formData.male_quantity)
+
+  const females =
+    formData.female_quantity === '' ? 0 : Number(formData.female_quantity)
+
+  const totalQuantity = males + females
+
+  // Include the current farm/species even if inactive.
   const availableFarms = farms.filter(
     (farm) => farm.is_active || farm.id === flock.farm_id
   )
@@ -67,47 +74,60 @@ const EditFlockModal = ({
     }))
   }
 
+  const handleQuantityChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const { name, value } = event.target
+
+    // Allow only non-negative whole numbers.
+    if (value !== '' && !/^\d+$/.test(value)) {
+      return
+    }
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
+  }
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    const total = Number(formData.total_quantity)
-    const males = formData.male_quantity === ''
-      ? 0
-      : Number(formData.male_quantity)
-    const females = formData.female_quantity === ''
-      ? 0
-      : Number(formData.female_quantity)
+    const maleQuantity =
+      formData.male_quantity === '' ? 0 : Number(formData.male_quantity)
 
-    if (!Number.isInteger(total) || total <= 0) {
-      toast.error('Total quantity must be a positive whole number.')
-      return
-    }
+    const femaleQuantity =
+      formData.female_quantity === '' ? 0 : Number(formData.female_quantity)
 
     if (
-      !Number.isInteger(males) ||
-      !Number.isInteger(females) ||
-      males < 0 ||
-      females < 0
+      !Number.isInteger(maleQuantity) ||
+      !Number.isInteger(femaleQuantity) ||
+      maleQuantity < 0 ||
+      femaleQuantity < 0
     ) {
-      toast.error('Male and female quantities must be whole numbers.')
+      toast.error('Male and female quantities must be non-negative whole numbers.')
       return
     }
 
-    if (males + females > total) {
-      toast.error(
-        'Male and female quantities cannot exceed the total quantity.'
-      )
+    const total = maleQuantity + femaleQuantity
+
+    if (total <= 0) {
+      toast.error('Please enter at least one animal.')
+      return
+    }
+
+    if (!formData.farm_id || !formData.species_id) {
+      toast.error('Please select a farm and species.')
       return
     }
 
     const payload: UpdateLivestockFlockData = {
       farm_id: formData.farm_id,
       species_id: formData.species_id,
-      flock_code: formData.flock_code.trim(),
       total_quantity: total,
+      male_quantity: maleQuantity,
+      female_quantity: femaleQuantity,
       breed: formData.breed.trim() || undefined,
-      male_quantity: males,
-      female_quantity: females,
       purpose: formData.purpose.trim() || undefined,
       date_established: formData.date_established || undefined,
       notes: formData.notes.trim() || undefined,
@@ -118,11 +138,12 @@ const EditFlockModal = ({
 
       await updateLivestockFlock(flock.id, payload)
 
-      toast.success('Flock updated successfully.')
+      toast.success('Animal group updated successfully.')
       onSuccess()
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message || 'Failed to update flock.'
+        error.response?.data?.message ||
+          'Failed to update animal group.'
       )
     } finally {
       setSubmitting(false)
@@ -142,7 +163,7 @@ const EditFlockModal = ({
         <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800">
           <div>
             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Edit Livestock Flock
+              Edit Animal Group
             </h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Update the information for {flock.flock_code}.
@@ -153,6 +174,7 @@ const EditFlockModal = ({
             type="button"
             onClick={onClose}
             disabled={submitting}
+            aria-label="Close modal"
             className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-gray-800"
           >
             <X size={20} />
@@ -167,6 +189,19 @@ const EditFlockModal = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5 p-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {/* Group Code */}
+              <div>
+                <label className={labelClass}>Group Code</label>
+                <input
+                  value={flock.flock_code}
+                  readOnly
+                  className={`${inputClass} cursor-not-allowed bg-gray-100 dark:bg-gray-800`}
+                />
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Automatically generated by the system.
+                </p>
+              </div>
+
               {/* Farm */}
               <div>
                 <label className={labelClass}>Farm *</label>
@@ -205,18 +240,6 @@ const EditFlockModal = ({
                 </select>
               </div>
 
-              {/* Flock Code */}
-              <div>
-                <label className={labelClass}>Flock Code *</label>
-                <input
-                  name="flock_code"
-                  value={formData.flock_code}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </div>
-
               {/* Breed */}
               <div>
                 <label className={labelClass}>Breed</label>
@@ -229,19 +252,48 @@ const EditFlockModal = ({
                 />
               </div>
 
-              {/* Total */}
+              {/* Male Quantity */}
               <div>
-                <label className={labelClass}>Total Quantity *</label>
+                <label className={labelClass}>Male Quantity</label>
                 <input
                   type="number"
-                  name="total_quantity"
-                  value={formData.total_quantity}
-                  onChange={handleChange}
-                  min="1"
+                  name="male_quantity"
+                  value={formData.male_quantity}
+                  onChange={handleQuantityChange}
+                  min="0"
                   step="1"
-                  required
+                  placeholder="Enter male quantity"
                   className={inputClass}
                 />
+              </div>
+
+              {/* Female Quantity */}
+              <div>
+                <label className={labelClass}>Female Quantity</label>
+                <input
+                  type="number"
+                  name="female_quantity"
+                  value={formData.female_quantity}
+                  onChange={handleQuantityChange}
+                  min="0"
+                  step="1"
+                  placeholder="Enter female quantity"
+                  className={inputClass}
+                />
+              </div>
+
+              {/* Total Quantity */}
+              <div>
+                <label className={labelClass}>Total Animals</label>
+                <input
+                  type="number"
+                  value={totalQuantity}
+                  readOnly
+                  className={`${inputClass} cursor-not-allowed bg-gray-100 font-semibold dark:bg-gray-800`}
+                />
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Automatically calculated from male and female quantities.
+                </p>
               </div>
 
               {/* Purpose */}
@@ -263,35 +315,7 @@ const EditFlockModal = ({
                 </select>
               </div>
 
-              {/* Male quantity */}
-              <div>
-                <label className={labelClass}>Male Quantity</label>
-                <input
-                  type="number"
-                  name="male_quantity"
-                  value={formData.male_quantity}
-                  onChange={handleChange}
-                  min="0"
-                  step="1"
-                  className={inputClass}
-                />
-              </div>
-
-              {/* Female quantity */}
-              <div>
-                <label className={labelClass}>Female Quantity</label>
-                <input
-                  type="number"
-                  name="female_quantity"
-                  value={formData.female_quantity}
-                  onChange={handleChange}
-                  min="0"
-                  step="1"
-                  className={inputClass}
-                />
-              </div>
-
-              {/* Date established */}
+              {/* Date Established */}
               <div>
                 <label className={labelClass}>Date Established</label>
                 <input
@@ -304,6 +328,42 @@ const EditFlockModal = ({
               </div>
             </div>
 
+            {/* Population Summary */}
+            <div className="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900/50 dark:bg-green-900/20">
+              <p className="mb-3 text-sm font-semibold text-green-800 dark:text-green-300">
+                Updated Group Population
+              </p>
+
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div>
+                  <p className="text-xs text-blue-700 dark:text-blue-400">
+                    Male
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-blue-800 dark:text-blue-300">
+                    {males.toLocaleString()}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-pink-700 dark:text-pink-400">
+                    Female
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-pink-800 dark:text-pink-300">
+                    {females.toLocaleString()}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-green-700 dark:text-green-400">
+                    Total
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-green-800 dark:text-green-300">
+                    {totalQuantity.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Notes */}
             <div>
               <label className={labelClass}>Notes</label>
@@ -312,7 +372,7 @@ const EditFlockModal = ({
                 value={formData.notes}
                 onChange={handleChange}
                 rows={3}
-                placeholder="Additional information about this flock..."
+                placeholder="Additional information about this animal group..."
                 className={inputClass}
               />
             </div>
@@ -330,7 +390,7 @@ const EditFlockModal = ({
 
               <button
                 type="submit"
-                disabled={submitting || dataLoading}
+                disabled={submitting || dataLoading || totalQuantity <= 0}
                 className="inline-flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && (

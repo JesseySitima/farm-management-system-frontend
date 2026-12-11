@@ -91,14 +91,16 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Shop Management",
     },
 
+    /*
+{
+  label: "Livestock",
+  path: "/livestock",
+  icon: "paw-print",
+  section: "Livestock Management",
+},
+*/
     {
-      label: "Livestock",
-      path: "/livestock",
-      icon: "paw-print",
-      section: "Livestock Management",
-    },
-    {
-      label: "Flocks",
+      label: "Livestocks",
       path: "/flocks",
       icon: "bird",
       section: "Livestock Management",
@@ -127,7 +129,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "boxes",
       section: "Inventory Management",
     },
-   
+
     {
       label: "Stock Receiving",
       path: "/inventory/stock-receiving",
@@ -170,8 +172,8 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "folder-tree",
       section: "Configuration",
     },
-     {
-      label: "Master Items",
+    {
+      label: "Master Inventory Items",
       path: "/inventory/items",
       icon: "package",
       section: "Configuration",
