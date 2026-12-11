@@ -1,110 +1,109 @@
-
-import { useEffect, useState, type FormEvent } from 'react'
-import { X, Package, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { createInventoryItem } from '../../../services/inventoryItems'
+import { useEffect, useState, type FormEvent } from "react";
+import { X, Package, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { createInventoryItem } from "../../../services/inventoryItems";
 import {
   getInventoryCategories,
   type InventoryCategory,
-} from '../../../services/inventoryCategories'
+} from "../../../services/inventoryCategories";
+
+import { unitsOfMeasure } from "../../../data/unitsOfMeasure";
 
 interface CreateInventoryItemModalProps {
-  onClose: () => void
-  onSuccess: () => void | Promise<void>
+  onClose: () => void;
+  onSuccess: () => void | Promise<void>;
 }
 
 const CreateInventoryItemModal = ({
   onClose,
   onSuccess,
 }: CreateInventoryItemModalProps) => {
-  const [categories, setCategories] = useState<InventoryCategory[]>([])
-  const [loadingCategories, setLoadingCategories] = useState(true)
-  const [categoryError, setCategoryError] = useState('')
+  const [categories, setCategories] = useState<InventoryCategory[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [categoryError, setCategoryError] = useState("");
 
-  const [name, setName] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [unitOfMeasure, setUnitOfMeasure] = useState('')
-  const [minimumStockLevel, setMinimumStockLevel] = useState('')
-  const [description, setDescription] = useState('')
-  const [saving, setSaving] = useState(false)
+  const [name, setName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [unitOfMeasure, setUnitOfMeasure] = useState("");
+  const [minimumStockLevel, setMinimumStockLevel] = useState("");
+  const [description, setDescription] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        setLoadingCategories(true)
-        setCategoryError('')
+        setLoadingCategories(true);
+        setCategoryError("");
 
-        const data = await getInventoryCategories()
-        const activeCategories = data.filter(
-          (category) => category.is_active
-        )
+        const data = await getInventoryCategories();
+        const activeCategories = data.filter((category) => category.is_active);
 
-        setCategories(activeCategories)
+        setCategories(activeCategories);
       } catch {
-        setCategoryError('Failed to load inventory categories.')
+        setCategoryError("Failed to load inventory categories.");
       } finally {
-        setLoadingCategories(false)
+        setLoadingCategories(false);
       }
-    }
+    };
 
-    fetchCategories()
-  }, [])
+    fetchCategories();
+  }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!name.trim()) {
-      toast.error('Please enter the inventory item name.')
-      return
+      toast.error("Please enter the inventory item name.");
+      return;
     }
 
     if (!categoryId) {
-      toast.error('Please select an inventory category.')
-      return
+      toast.error("Please select an inventory category.");
+      return;
     }
 
     if (!unitOfMeasure.trim()) {
-      toast.error('Please enter the unit of measure.')
-      return
+      toast.error("Please enter the unit of measure.");
+      return;
     }
 
     const minimumLevel = minimumStockLevel.trim()
       ? Number(minimumStockLevel)
-      : undefined
+      : undefined;
 
     if (
       minimumLevel !== undefined &&
       (!Number.isFinite(minimumLevel) || minimumLevel < 0)
     ) {
-      toast.error('Minimum stock level must be zero or greater.')
-      return
+      toast.error("Minimum stock level must be zero or greater.");
+      return;
     }
-try {
-  setSaving(true)
+    try {
+      setSaving(true);
 
-  await createInventoryItem({
-    name: name.trim(),
-    category_id: categoryId,
-    unit_of_measure: unitOfMeasure.trim(),
-    minimum_stock_level: minimumLevel,
-    description: description.trim() || undefined,
-  })
+      await createInventoryItem({
+        name: name.trim(),
+        category_id: categoryId,
+        unit_of_measure: unitOfMeasure.trim(),
+        minimum_stock_level: minimumLevel,
+        description: description.trim() || undefined,
+      });
 
-  toast.success('Inventory item created successfully.')
+      toast.success("Inventory item created successfully.");
 
-  await onSuccess()
-  onClose()
-} catch (error) {
-  const message =
-    error instanceof Error
-      ? error.message
-      : 'Failed to create inventory item.'
+      await onSuccess();
+      onClose();
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to create inventory item.";
 
-  toast.error(message)
-} finally {
-  setSaving(false)
-}
-  }
+      toast.error(message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div
@@ -118,11 +117,16 @@ try {
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between
-          border-b border-gray-200 p-5 dark:border-gray-800">
+        <div
+          className="flex items-center justify-between
+          border-b border-gray-200 p-5 dark:border-gray-800"
+        >
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
-              <Package size={21} className="text-green-700 dark:text-green-400" />
+              <Package
+                size={21}
+                className="text-green-700 dark:text-green-400"
+              />
             </div>
 
             <div>
@@ -150,8 +154,10 @@ try {
         <form onSubmit={handleSubmit}>
           <div className="space-y-5 p-5">
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Item Name <span className="text-red-500">*</span>
               </label>
 
@@ -174,8 +180,10 @@ try {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Category <span className="text-red-500">*</span>
               </label>
 
@@ -193,8 +201,8 @@ try {
               >
                 <option value="">
                   {loadingCategories
-                    ? 'Loading categories...'
-                    : 'Select a category'}
+                    ? "Loading categories..."
+                    : "Select a category"}
                 </option>
 
                 {categories.map((category) => (
@@ -214,40 +222,39 @@ try {
                 !categoryError &&
                 categories.length === 0 && (
                   <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
-                    No active categories available. Please create an
-                    inventory category first.
+                    No active categories available. Please create an inventory
+                    category first.
                   </p>
                 )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-sm
-                  font-medium text-gray-700 dark:text-gray-300">
+                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Unit of Measure <span className="text-red-500">*</span>
                 </label>
 
-                <input
-                  type="text"
+                <select
                   value={unitOfMeasure}
-                  onChange={(event) => setUnitOfMeasure(event.target.value)}
-                  placeholder="e.g. kg, litres, bags"
-                  maxLength={50}
+                  onChange={(e) => setUnitOfMeasure(e.target.value)}
                   required
-                  disabled={saving}
-                  className="w-full rounded-lg border border-gray-300
-                    bg-white px-3 py-2.5 text-sm text-gray-900 outline-none
-                    placeholder:text-gray-400 focus:border-green-600
-                    focus:ring-2 focus:ring-green-100 disabled:bg-gray-50
-                    dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
-                    dark:placeholder:text-gray-500 dark:focus:ring-green-900/40
-                    dark:disabled:bg-gray-800"
-                />
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                >
+                  <option value="">Select unit of measure</option>
+
+                  {unitsOfMeasure.map((unit) => (
+                    <option key={unit.value} value={unit.value}>
+                      {unit.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm
-                  font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  className="mb-1.5 block text-sm
+                  font-medium text-gray-700 dark:text-gray-300"
+                >
                   Minimum Stock Level
                 </label>
 
@@ -256,9 +263,7 @@ try {
                   min="0"
                   step="any"
                   value={minimumStockLevel}
-                  onChange={(event) =>
-                    setMinimumStockLevel(event.target.value)
-                  }
+                  onChange={(event) => setMinimumStockLevel(event.target.value)}
                   placeholder="e.g. 50"
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300
@@ -276,8 +281,10 @@ try {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm
-                font-medium text-gray-700 dark:text-gray-300">
+              <label
+                className="mb-1.5 block text-sm
+                font-medium text-gray-700 dark:text-gray-300"
+              >
                 Description
               </label>
 
@@ -304,9 +311,11 @@ try {
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3
+          <div
+            className="flex justify-end gap-3
             rounded-b-xl border-t border-gray-200 bg-gray-50
-            px-5 py-4 dark:border-gray-800 dark:bg-gray-800/50">
+            px-5 py-4 dark:border-gray-800 dark:bg-gray-800/50"
+          >
             <button
               type="button"
               onClick={onClose}
@@ -336,16 +345,14 @@ try {
                 hover:bg-green-800 disabled:cursor-not-allowed
                 disabled:opacity-60"
             >
-              {saving && (
-                <Loader2 size={16} className="animate-spin" />
-              )}
-              {saving ? 'Saving...' : 'Create Item'}
+              {saving && <Loader2 size={16} className="animate-spin" />}
+              {saving ? "Saving..." : "Create Item"}
             </button>
           </div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default CreateInventoryItemModal
+export default CreateInventoryItemModal;

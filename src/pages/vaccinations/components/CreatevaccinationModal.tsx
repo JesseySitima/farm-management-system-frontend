@@ -1,110 +1,114 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { X, Loader2, Syringe } from "lucide-react";
+import { toast } from "sonner";
 
-import { useEffect, useState, type FormEvent } from 'react'
-import { X, Loader2, Syringe } from 'lucide-react'
-import { toast } from 'sonner'
+import { useFarms } from "../../../hooks/useFarms";
+import { useLivestock } from "../../../hooks/useLivestock";
+import { useLivestockFlocks } from "../../../hooks/useLivestockFlocks";
+import { useInventoryItems } from "../../../hooks/useInventoryItems";
+import { useVaccinationRecords } from "../../../hooks/useVaccinationRecords";
 
-import { useFarms } from '../../../hooks/useFarms'
-import { useLivestock } from '../../../hooks/useLivestock'
-import { useLivestockFlocks } from '../../../hooks/useLivestockFlocks'
-import { useInventoryItems } from '../../../hooks/useInventoryItems'
-import { useVaccinationRecords } from '../../../hooks/useVaccinationRecords'
-
-import type { CreateVaccinationRecordData } from '../../../services/vaccinationRecords'
+import type { CreateVaccinationRecordData } from "../../../services/vaccinationRecords";
+import { administrationMethods } from "../../../data/administrationMethods";
 
 interface CreateVaccinationModalProps {
-  onClose: () => void
-  onSuccess: () => void
+  onClose: () => void;
+  onSuccess: () => void;
 }
 
 function CreateVaccinationModal({
   onClose,
   onSuccess,
 }: CreateVaccinationModalProps) {
-  const { farms, fetchFarms } = useFarms()
-  const { livestock, fetchLivestock } = useLivestock()
-  const { flocks, fetchFlocks } = useLivestockFlocks()
-  const { items, fetchItems } = useInventoryItems()
-  const { addRecord } = useVaccinationRecords()
+  const { farms, fetchFarms } = useFarms();
+  const { livestock, fetchLivestock } = useLivestock();
+  const { flocks, fetchFlocks } = useLivestockFlocks();
+  const { items, fetchItems } = useInventoryItems();
+  const { addRecord } = useVaccinationRecords();
 
-  const [targetType, setTargetType] = useState<'individual' | 'flock'>('individual')
-  const [loading, setLoading] = useState(false)
+  const [targetType, setTargetType] = useState<"individual" | "flock">(
+    "individual",
+  );
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
-    farm_id: '',
-    inventory_item_id: '',
-    livestock_id: '',
-    livestock_flock_id: '',
-    vaccination_date: new Date().toISOString().split('T')[0],
-    animals_vaccinated: '1',
-    quantity_used: '',
-    dosage: '',
-    administration_method: '',
-    batch_number: '',
-    expiry_date: '',
-    administered_by: '',
-    next_due_date: '',
-    notes: '',
-  })
+    farm_id: "",
+    inventory_item_id: "",
+    livestock_id: "",
+    livestock_flock_id: "",
+    vaccination_date: new Date().toISOString().split("T")[0],
+    animals_vaccinated: "1",
+    quantity_used: "",
+    dosage: "",
+    administration_method: "",
+    batch_number: "",
+    expiry_date: "",
+    administered_by: "",
+    next_due_date: "",
+    notes: "",
+  });
 
   useEffect(() => {
-    fetchFarms()
-    fetchLivestock()
-    fetchFlocks()
-    fetchItems()
-  }, [])
+    fetchFarms();
+    fetchLivestock();
+    fetchFlocks();
+    fetchItems();
+  }, []);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
   ) => {
-    const { name, value } = e.target
+    const { name, value } = e.target;
 
     setFormData((prev) => ({
       ...prev,
       [name]: value,
-    }))
-  }
+    }));
+  };
 
   const filteredLivestock = livestock.filter(
-    (animal) => animal.farm_id === formData.farm_id
-  )
+    (animal) => animal.farm_id === formData.farm_id,
+  );
 
   const filteredFlocks = flocks.filter(
-    (flock) => flock.farm_id === formData.farm_id
-  )
+    (flock) => flock.farm_id === formData.farm_id,
+  );
 
-  const vaccineItems = items.filter(
-    (item) => item.is_active
-  )
+  const vaccineItems = items.filter((item) => item.is_active);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (!formData.farm_id || !formData.inventory_item_id) {
-      toast.error('Please select a farm and vaccine')
-      return
+      toast.error("Please select a farm and vaccine");
+      return;
     }
 
-    if (targetType === 'individual' && !formData.livestock_id) {
-      toast.error('Please select an animal')
-      return
+    if (targetType === "individual" && !formData.livestock_id) {
+      toast.error("Please select an animal");
+      return;
     }
 
-    if (targetType === 'flock' && !formData.livestock_flock_id) {
-      toast.error('Please select a flock')
-      return
+    if (targetType === "flock" && !formData.livestock_flock_id) {
+      toast.error("Please select a flock");
+      return;
     }
 
-    const animalsVaccinated = Number(formData.animals_vaccinated)
-    const quantityUsed = Number(formData.quantity_used)
+    const animalsVaccinated = Number(formData.animals_vaccinated);
+    const quantityUsed = Number(formData.quantity_used);
 
     if (!Number.isInteger(animalsVaccinated) || animalsVaccinated <= 0) {
-      toast.error('Number of animals vaccinated must be a positive whole number')
-      return
+      toast.error(
+        "Number of animals vaccinated must be a positive whole number",
+      );
+      return;
     }
 
     if (!Number.isFinite(quantityUsed) || quantityUsed <= 0) {
-      toast.error('Quantity used must be greater than zero')
-      return
+      toast.error("Quantity used must be greater than zero");
+      return;
     }
 
     const payload: CreateVaccinationRecordData = {
@@ -120,43 +124,40 @@ function CreateVaccinationModal({
       administered_by: formData.administered_by.trim() || undefined,
       next_due_date: formData.next_due_date || undefined,
       notes: formData.notes.trim() || undefined,
-    }
+    };
 
-    if (targetType === 'individual') {
-      payload.livestock_id = formData.livestock_id
+    if (targetType === "individual") {
+      payload.livestock_id = formData.livestock_id;
     } else {
-      payload.livestock_flock_id = formData.livestock_flock_id
+      payload.livestock_flock_id = formData.livestock_flock_id;
     }
 
     try {
-      setLoading(true)
+      setLoading(true);
 
-      await addRecord(payload)
+      await addRecord(payload);
 
-      toast.success('Vaccination recorded successfully')
-      await onSuccess()
-      onClose()
+      toast.success("Vaccination recorded successfully");
+      await onSuccess();
+      onClose();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Failed to record vaccination'
-      )
+        error instanceof Error ? error.message : "Failed to record vaccination",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-green-500'
+    "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-green-500";
 
   const labelClass =
-    'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'
+    "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-gray-900 shadow-xl">
-
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-green-100 dark:bg-green-900/30 p-2 text-green-700 dark:text-green-400">
@@ -182,7 +183,6 @@ function CreateVaccinationModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6 p-6">
-
           {/* Farm and vaccine */}
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
@@ -196,13 +196,13 @@ function CreateVaccinationModal({
                   name="farm_id"
                   value={formData.farm_id}
                   onChange={(e) => {
-                    handleChange(e)
+                    handleChange(e);
                     setFormData((prev) => ({
                       ...prev,
                       farm_id: e.target.value,
-                      livestock_id: '',
-                      livestock_flock_id: '',
-                    }))
+                      livestock_id: "",
+                      livestock_flock_id: "",
+                    }));
                   }}
                   className={inputClass}
                   required
@@ -246,13 +246,13 @@ function CreateVaccinationModal({
               <button
                 type="button"
                 onClick={() => {
-                  setTargetType('individual')
-                  setFormData((prev) => ({ ...prev, livestock_flock_id: '' }))
+                  setTargetType("individual");
+                  setFormData((prev) => ({ ...prev, livestock_flock_id: "" }));
                 }}
                 className={`flex-1 rounded-lg border px-4 py-3 text-sm font-medium ${
-                  targetType === 'individual'
-                    ? 'border-green-600 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-                    : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                  targetType === "individual"
+                    ? "border-green-600 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+                    : "border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400"
                 }`}
               >
                 Individual Animal
@@ -261,13 +261,13 @@ function CreateVaccinationModal({
               <button
                 type="button"
                 onClick={() => {
-                  setTargetType('flock')
-                  setFormData((prev) => ({ ...prev, livestock_id: '' }))
+                  setTargetType("flock");
+                  setFormData((prev) => ({ ...prev, livestock_id: "" }));
                 }}
                 className={`flex-1 rounded-lg border px-4 py-3 text-sm font-medium ${
-                  targetType === 'flock'
-                    ? 'border-green-600 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-                    : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                  targetType === "flock"
+                    ? "border-green-600 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+                    : "border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400"
                 }`}
               >
                 Flock
@@ -275,7 +275,7 @@ function CreateVaccinationModal({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {targetType === 'individual' ? (
+              {targetType === "individual" ? (
                 <div>
                   <label className={labelClass}>Animal *</label>
                   <select
@@ -290,7 +290,7 @@ function CreateVaccinationModal({
                     {filteredLivestock.map((animal) => (
                       <option key={animal.id} value={animal.id}>
                         {animal.animal_code}
-                        {animal.breed ? ` - ${animal.breed}` : ''}
+                        {animal.breed ? ` - ${animal.breed}` : ""}
                       </option>
                     ))}
                   </select>
@@ -310,7 +310,7 @@ function CreateVaccinationModal({
                     {filteredFlocks.map((flock) => (
                       <option key={flock.id} value={flock.id}>
                         {flock.flock_code}
-                        {flock.breed ? ` - ${flock.breed}` : ''}
+                        {flock.breed ? ` - ${flock.breed}` : ""}
                       </option>
                     ))}
                   </select>
@@ -318,7 +318,9 @@ function CreateVaccinationModal({
               )}
 
               <div>
-                <label className={labelClass}>Number of Animals Vaccinated *</label>
+                <label className={labelClass}>
+                  Number of Animals Vaccinated *
+                </label>
                 <input
                   type="number"
                   name="animals_vaccinated"
@@ -381,19 +383,20 @@ function CreateVaccinationModal({
 
               <div>
                 <label className={labelClass}>Administration Method</label>
+
                 <select
                   name="administration_method"
                   value={formData.administration_method}
                   onChange={handleChange}
                   className={inputClass}
                 >
-                  <option value="">Select method</option>
-                  <option value="Injection">Injection</option>
-                  <option value="Oral">Oral</option>
-                  <option value="Drinking Water">Drinking Water</option>
-                  <option value="Spray">Spray</option>
-                  <option value="Eye Drop">Eye Drop</option>
-                  <option value="Other">Other</option>
+                  <option value="">Select administration method</option>
+
+                  {administrationMethods.map((method) => (
+                    <option key={method.value} value={method.value}>
+                      {method.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -475,13 +478,13 @@ function CreateVaccinationModal({
               className="flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-60"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}
-              {loading ? 'Saving...' : 'Record Vaccination'}
+              {loading ? "Saving..." : "Record Vaccination"}
             </button>
           </div>
         </form>
       </div>
     </div>
-  )
+  );
 }
 
-export default CreateVaccinationModal
+export default CreateVaccinationModal;

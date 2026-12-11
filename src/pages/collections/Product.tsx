@@ -258,7 +258,7 @@ const Products = () => {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                  <th className="px-5 py-3 font-medium">Product Code</th>
+                 
                   <th className="px-5 py-3 font-medium">Product Name</th>
                   <th className="px-5 py-3 font-medium">Unit of Measure</th>
                   <th className="px-5 py-3 font-medium">Description</th>
@@ -273,9 +273,7 @@ const Products = () => {
                     key={product.id}
                     className="hover:bg-gray-50 dark:hover:bg-gray-800/60"
                   >
-                    <td className="px-5 py-4 font-medium text-gray-900 dark:text-gray-100">
-                      {product.product_code}
-                    </td>
+                    
 
                     <td className="px-5 py-4 text-gray-900 dark:text-gray-100">
                       {product.name}

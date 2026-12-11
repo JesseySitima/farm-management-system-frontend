@@ -124,11 +124,11 @@ const InventoryItems = () => {
       >
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Inventory Items
+             Master Inventory Items
           </h1>
 
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage farm supplies, feeds, medicines, and other inventory items.
+            Manage farm supplies, feeds, medicines, and other master inventory items.
           </p>
         </div>
 
@@ -370,9 +370,7 @@ const InventoryItems = () => {
                         {item.name}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        {item.item_code}
-                      </p>
+                   
                     </td>
 
                     <td className="px-5 py-4 text-gray-700 dark:text-gray-300">

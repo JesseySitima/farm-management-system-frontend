@@ -291,9 +291,7 @@ function FarmsPage() {
                     Farm Name
                   </th>
 
-                  <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
-                    Farm Code
-                  </th>
+                 
 
                   <th className="px-5 py-3 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
                     Location
@@ -329,9 +327,7 @@ function FarmsPage() {
                       </div>
                     </td>
 
-                    <td className="px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
-                      {farm.farm_code}
-                    </td>
+                   
 
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">

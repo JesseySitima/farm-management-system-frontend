@@ -127,12 +127,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "boxes",
       section: "Inventory Management",
     },
-    {
-      label: "Inventory Items",
-      path: "/inventory/items",
-      icon: "package",
-      section: "Inventory Management",
-    },
+   
     {
       label: "Stock Receiving",
       path: "/inventory/stock-receiving",
@@ -173,6 +168,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Inventory Categories",
       path: "/inventory/categories",
       icon: "folder-tree",
+      section: "Configuration",
+    },
+     {
+      label: "Master Items",
+      path: "/inventory/items",
+      icon: "package",
       section: "Configuration",
     },
   ],
