@@ -33,6 +33,14 @@ export interface LivestockFlock {
   farms: FlockFarm;
 }
 
+export type LivestockMovementType =
+  | "new_stock"
+  | "sale"
+  | "death"
+  | "adjustment";
+
+export type AdjustmentDirection = "increase" | "decrease";
+
 // CREATE ANIMAL GROUP
 export interface CreateLivestockFlockData {
   farm_id: string;
@@ -50,6 +58,58 @@ export interface CreateLivestockFlockData {
 export type UpdateLivestockFlockData =
   Partial<CreateLivestockFlockData>;
 
+// RECORD MOVEMENT
+export interface RecordLivestockMovementData {
+  movement_type: LivestockMovementType;
+  male_quantity: number;
+  female_quantity: number;
+  adjustment_direction?: AdjustmentDirection;
+  reason?: string;
+  reference_number?: string;
+}
+
+// MOVEMENT HISTORY USER
+export interface MovementRecordedByUser {
+  id: string;
+  first_name: string;
+  last_name: string;
+}
+
+// MOVEMENT HISTORY RECORD
+export interface LivestockMovement {
+  id: string;
+  livestock_flock_id: string;
+  movement_type: LivestockMovementType;
+  adjustment_direction: AdjustmentDirection | null;
+  male_quantity: number;
+  female_quantity: number;
+
+  previous_male_quantity: number;
+  previous_female_quantity: number;
+  previous_total_quantity: number;
+
+  new_male_quantity: number;
+  new_female_quantity: number;
+  new_total_quantity: number;
+
+  reason: string | null;
+  reference_number: string | null;
+  recorded_by: string;
+  recorded_by_user: MovementRecordedByUser | null;
+  created_at: string;
+}
+
+// MOVEMENT RECORDING RESULT
+export interface RecordLivestockMovementResult {
+  success: boolean;
+  message: string;
+  movement_id: string;
+  previous_total: number;
+  new_total: number;
+  male_quantity: number;
+  female_quantity: number;
+}
+
 interface LivestockFlocksResponse {
   success: boolean;
   message: string;
@@ -65,6 +125,18 @@ interface SingleLivestockFlockResponse {
 interface DeleteLivestockFlockResponse {
   success: boolean;
   message: string;
+}
+
+interface LivestockMovementResponse {
+  success: boolean;
+  message: string;
+  data: RecordLivestockMovementResult;
+}
+
+interface LivestockMovementHistoryResponse {
+  success: boolean;
+  message: string;
+  data: LivestockMovement[];
 }
 
 // GET ALL ANIMAL GROUPS
@@ -121,4 +193,28 @@ export const deleteLivestockFlock = async (
   );
 
   return response.data;
+};
+
+// RECORD ANIMAL GROUP MOVEMENT
+export const recordLivestockMovement = async (
+  flockId: string,
+  movementData: RecordLivestockMovementData,
+): Promise<RecordLivestockMovementResult> => {
+  const response = await api.post<LivestockMovementResponse>(
+    `/livestock-flocks/${flockId}/movements`,
+    movementData,
+  );
+
+  return response.data.data;
+};
+
+// GET ANIMAL GROUP MOVEMENT HISTORY
+export const getLivestockMovementHistory = async (
+  flockId: string,
+): Promise<LivestockMovement[]> => {
+  const response = await api.get<LivestockMovementHistoryResponse>(
+    `/livestock-flocks/${flockId}/movements`,
+  );
+
+  return response.data.data;
 };
