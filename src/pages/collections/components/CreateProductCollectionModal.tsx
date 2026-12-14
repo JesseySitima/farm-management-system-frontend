@@ -4,8 +4,7 @@ import { toast } from 'sonner'
 import { X } from 'lucide-react'
 import { useFarms } from '../../../hooks/useFarms'
 import { useProducts } from '../../../hooks/useProducts'
-import { useLivestock } from '../../../hooks/useLivestock'
-import { useLivestockFlocks } from '../../../hooks/useLivestockFlocks'
+import { useSpecies } from '../../../hooks/useSpecies'
 import {
   createProductCollection,
   type CreateProductCollectionData,
@@ -22,13 +21,11 @@ const CreateProductCollectionModal = ({
 }: CreateProductCollectionModalProps) => {
   const { farms } = useFarms()
   const { products } = useProducts()
-  const { livestock } = useLivestock()
-  const { flocks } = useLivestockFlocks()
+  const { species, loading: speciesLoading } = useSpecies()
 
   const [farmId, setFarmId] = useState('')
   const [productId, setProductId] = useState('')
-  const [sourceType, setSourceType] = useState<'flock' | 'individual'>('flock')
-  const [sourceId, setSourceId] = useState('')
+  const [speciesId, setSpeciesId] = useState('')
   const [collectionDate, setCollectionDate] = useState(
     new Date().toISOString().split('T')[0]
   )
@@ -39,20 +36,22 @@ const CreateProductCollectionModal = ({
   const [submitting, setSubmitting] = useState(false)
 
   const activeFarms = farms.filter((farm) => farm.is_active)
-  const activeProducts = products.filter((product) => product.is_active)
 
-  const availableLivestock = livestock.filter(
-    (animal) => animal.farm_id === farmId && animal.status === 'active'
+  const activeProducts = products.filter(
+    (product) => product.is_active
   )
 
-  const availableFlocks = flocks.filter(
-    (flock) => flock.farm_id === farmId && flock.status === 'active'
+  const activeSpecies = species.filter(
+    (item) => item.is_active
   )
 
-  const handleFarmChange = (value: string) => {
-    setFarmId(value)
-    setSourceId('')
-  }
+  const selectedProduct = activeProducts.find(
+    (product) => product.id === productId
+  )
+
+  const selectedSpecies = activeSpecies.find(
+    (item) => item.id === speciesId
+  )
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -60,7 +59,7 @@ const CreateProductCollectionModal = ({
     const collectedQuantity = Number(quantity)
     const rejected = Number(rejectedQuantity)
 
-    if (!farmId || !productId || !collectionDate) {
+    if (!farmId || !productId || !speciesId || !collectionDate) {
       toast.error('Please complete all required fields.')
       return
     }
@@ -80,20 +79,13 @@ const CreateProductCollectionModal = ({
       return
     }
 
-    if (!sourceId) {
-      toast.error('Please select a livestock source.')
-      return
-    }
-
     const collectionData: CreateProductCollectionData = {
       farm_id: farmId,
       product_id: productId,
+      species_id: speciesId,
       collection_date: collectionDate,
       quantity: collectedQuantity,
       rejected_quantity: rejected,
-      ...(sourceType === 'flock'
-        ? { livestock_flock_id: sourceId }
-        : { livestock_id: sourceId }),
       ...(qualityGrade.trim()
         ? { quality_grade: qualityGrade.trim() }
         : {}),
@@ -132,27 +124,32 @@ const CreateProductCollectionModal = ({
               Record Product Collection
             </h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Capture products collected from your livestock.
+              Record products collected from a particular species on your farm.
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            disabled={submitting}
+            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-gray-800"
           >
             <X size={20} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
+
+          {/* Farm, Product and Species */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            {/* Farm */}
             <div>
               <label className={labelClass}>Farm *</label>
               <select
                 required
                 value={farmId}
-                onChange={(e) => handleFarmChange(e.target.value)}
+                onChange={(e) => setFarmId(e.target.value)}
                 className={inputClass}
               >
                 <option value="">Select farm</option>
@@ -164,6 +161,7 @@ const CreateProductCollectionModal = ({
               </select>
             </div>
 
+            {/* Product */}
             <div>
               <label className={labelClass}>Product *</label>
               <select
@@ -175,96 +173,68 @@ const CreateProductCollectionModal = ({
                 <option value="">Select product</option>
                 {activeProducts.map((product) => (
                   <option key={product.id} value={product.id}>
-                    {product.name} ({product.product_code})
+                    {product.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Species */}
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Species *</label>
+              <select
+                required
+                value={speciesId}
+                onChange={(e) => setSpeciesId(e.target.value)}
+                disabled={speciesLoading}
+                className={inputClass}
+              >
+                <option value="">
+                  {speciesLoading
+                    ? 'Loading species...'
+                    : 'Select species'}
+                </option>
+
+                {activeSpecies.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
                   </option>
                 ))}
               </select>
             </div>
           </div>
 
-          {/* Collection Source */}
-          <div className="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-            <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Collection Source
-            </h3>
-
-            <div className="mb-4 flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                <input
-                  type="radio"
-                  name="sourceType"
-                  value="flock"
-                  checked={sourceType === 'flock'}
-                  onChange={() => {
-                    setSourceType('flock')
-                    setSourceId('')
-                  }}
-                  className="accent-green-700"
-                />
-                Livestock flock
-              </label>
-
-              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                <input
-                  type="radio"
-                  name="sourceType"
-                  value="individual"
-                  checked={sourceType === 'individual'}
-                  onChange={() => {
-                    setSourceType('individual')
-                    setSourceId('')
-                  }}
-                  className="accent-green-700"
-                />
-                Individual animal
-              </label>
+          {/* Selected Product Information */}
+          {selectedProduct && (
+            <div className="rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-900/50 dark:bg-green-900/10">
+              <p className="text-sm font-medium text-green-800 dark:text-green-300">
+                Selected product: {selectedProduct.name}
+              </p>
+              <p className="mt-1 text-xs text-green-700 dark:text-green-400">
+                Unit of measure: {selectedProduct.unit_of_measure}
+              </p>
             </div>
+          )}
 
-            <label className={labelClass}>
-              {sourceType === 'flock' ? 'Select flock *' : 'Select animal *'}
-            </label>
-
-            <select
-              required
-              value={sourceId}
-              onChange={(e) => setSourceId(e.target.value)}
-              disabled={!farmId}
-              className={`${inputClass} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:disabled:bg-gray-900 dark:disabled:text-gray-600`}
-            >
-              <option value="">
-                {!farmId
-                  ? 'Select a farm first'
-                  : sourceType === 'flock'
-                    ? 'Select flock'
-                    : 'Select animal'}
-              </option>
-
-              {sourceType === 'flock'
-                ? availableFlocks.map((flock) => (
-                    <option key={flock.id} value={flock.id}>
-                      {flock.flock_code} - {flock.breed || 'Unspecified breed'}
-                    </option>
-                  ))
-                : availableLivestock.map((animal) => (
-                    <option key={animal.id} value={animal.id}>
-                      {animal.animal_code} - {animal.breed || 'Unspecified breed'}
-                    </option>
-                  ))}
-            </select>
-
-            {farmId &&
-              ((sourceType === 'flock' && availableFlocks.length === 0) ||
-                (sourceType === 'individual' &&
-                  availableLivestock.length === 0)) && (
-                <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-                  No active {sourceType === 'flock' ? 'flocks' : 'animals'} found
-                  for this farm.
-                </p>
-              )}
-          </div>
+          {/* Selected Species Information */}
+          {selectedSpecies && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-900/50 dark:bg-blue-900/10">
+              <p className="text-sm font-medium text-blue-800 dark:text-blue-300">
+                Selected species: {selectedSpecies.name}
+              </p>
+              <p className="mt-1 text-xs text-blue-700 dark:text-blue-400">
+                Code: {selectedSpecies.code} · Management type:{' '}
+                {selectedSpecies.management_type === 'flock'
+                  ? 'Flock managed'
+                  : 'Individually managed'}
+              </p>
+            </div>
+          )}
 
           {/* Collection Details */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            {/* Collection Date */}
             <div>
               <label className={labelClass}>Collection Date *</label>
               <input
@@ -276,8 +246,14 @@ const CreateProductCollectionModal = ({
               />
             </div>
 
+            {/* Quantity */}
             <div>
-              <label className={labelClass}>Quantity Collected *</label>
+              <label className={labelClass}>
+                Quantity Collected *
+                {selectedProduct?.unit_of_measure
+                  ? ` (${selectedProduct.unit_of_measure})`
+                  : ''}
+              </label>
               <input
                 type="number"
                 required
@@ -290,6 +266,7 @@ const CreateProductCollectionModal = ({
               />
             </div>
 
+            {/* Rejected Quantity */}
             <div>
               <label className={labelClass}>Rejected Quantity</label>
               <input
@@ -302,6 +279,7 @@ const CreateProductCollectionModal = ({
               />
             </div>
 
+            {/* Quality Grade */}
             <div>
               <label className={labelClass}>Quality Grade</label>
               <select
@@ -310,9 +288,9 @@ const CreateProductCollectionModal = ({
                 className={inputClass}
               >
                 <option value="">Select quality grade</option>
-                <option value="Grade A">Grade A</option>
-                <option value="Grade B">Grade B</option>
-                <option value="Grade C">Grade C</option>
+                <option value="Grade A">Small</option>
+                <option value="Grade B">Medium</option>
+                <option value="Grade C">Large</option>
                 <option value="Not Graded">Not Graded</option>
               </select>
             </div>
@@ -343,7 +321,7 @@ const CreateProductCollectionModal = ({
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || speciesLoading}
               className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? 'Recording...' : 'Record Collection'}

@@ -1,3 +1,4 @@
+
 import api from './api'
 
 export interface CollectionFarm {
@@ -11,6 +12,13 @@ export interface CollectionProduct {
   name: string
   product_code: string
   unit_of_measure: string
+}
+
+export interface CollectionSpecies {
+  id: string
+  name: string
+  code: string
+  management_type: 'individual' | 'flock'
 }
 
 export interface CollectionLivestock {
@@ -30,6 +38,7 @@ export interface ProductCollection {
   id: string
   farm_id: string
   product_id: string
+  species_id: string
   livestock_id: string | null
   livestock_flock_id: string | null
   collection_date: string
@@ -39,8 +48,11 @@ export interface ProductCollection {
   notes: string | null
   created_at: string
   updated_at: string
+
   farms: CollectionFarm
   products: CollectionProduct
+  species: CollectionSpecies
+
   livestock: CollectionLivestock | null
   livestock_flocks: CollectionFlock | null
 }
@@ -48,10 +60,9 @@ export interface ProductCollection {
 export interface CreateProductCollectionData {
   farm_id: string
   product_id: string
+  species_id: string
   quantity: number
-  collection_date: string
-  livestock_id?: string
-  livestock_flock_id?: string
+  collection_date?: string
   notes?: string
   quality_grade?: string
   rejected_quantity?: number

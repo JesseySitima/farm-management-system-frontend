@@ -1,12 +1,22 @@
 
 import api from './api'
 
+export interface SpeciesProduct {
+  id: string
+  name: string
+  product_code: string
+  unit_of_measure?: string
+  association_id?: string
+  associated_at?: string
+}
+
 export interface Species {
   id: string
   name: string
   code: string
   management_type: 'individual' | 'flock'
   description: string | null
+  products: SpeciesProduct[]
   is_active: boolean
   created_at: string
   updated_at: string
@@ -17,6 +27,7 @@ export interface CreateSpeciesData {
   code: string
   management_type: 'individual' | 'flock'
   description?: string
+  product_ids?: string[]
 }
 
 export type UpdateSpeciesData = Partial<CreateSpeciesData> & {
