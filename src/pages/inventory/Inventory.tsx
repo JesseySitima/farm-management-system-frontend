@@ -4,7 +4,7 @@ import {
   Package,
   AlertTriangle,
   PackageX,
-  Warehouse,
+
   RefreshCw,
 } from 'lucide-react'
 import { useStockMovements } from '../../hooks/useStockMovements'
@@ -30,7 +30,7 @@ const Inventory = () => {
     )
   }, [balances, selectedFarm])
 
-  const totalItems = filteredBalances.length
+  
 
   const lowStockItems = filteredBalances.filter(
     (balance) =>
@@ -42,10 +42,7 @@ const Inventory = () => {
     (balance) => balance.current_stock <= 0
   ).length
 
-  const totalQuantity = filteredBalances.reduce(
-    (total, balance) => total + balance.current_stock,
-    0
-  )
+
 
   const formatNumber = (value: number) =>
     new Intl.NumberFormat('en-MW').format(value)
@@ -72,20 +69,8 @@ const Inventory = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard
-          title="Stock Records"
-          value={formatNumber(totalItems)}
-          icon={<Package size={20} />}
-          description="Farm and item combinations"
-        />
-
-        <SummaryCard
-          title="Total Quantity"
-          value={formatNumber(totalQuantity)}
-          icon={<Warehouse size={20} />}
-          description="Combined current stock"
-        />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-2">
+      
 
         <SummaryCard
           title="Low Stock Items"
@@ -212,12 +197,11 @@ const Inventory = () => {
               <thead>
                 <tr className="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-700 dark:text-gray-400">
                   <th className="px-4 py-3 font-medium">Item</th>
-                  <th className="px-4 py-3 font-medium">Item Code</th>
+                
                   <th className="px-4 py-3 font-medium">Farm</th>
-                  <th className="px-4 py-3 font-medium">Quantity In</th>
-                  <th className="px-4 py-3 font-medium">Quantity Out</th>
+                 
                   <th className="px-4 py-3 font-medium">Current Stock</th>
-                  <th className="px-4 py-3 font-medium">Minimum Level</th>
+                 
                   <th className="px-4 py-3 font-medium">Status</th>
                 </tr>
               </thead>
@@ -239,32 +223,20 @@ const Inventory = () => {
                         {balance.inventory_item.name}
                       </td>
 
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {balance.inventory_item.item_code}
-                      </td>
+                   
 
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
                         {balance.farm.name}
                       </td>
 
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {formatNumber(balance.quantity_in)}
-                      </td>
-
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {formatNumber(balance.quantity_out)}
-                      </td>
+                     
 
                       <td className="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100">
                         {formatNumber(balance.current_stock)}{' '}
                         {balance.inventory_item.unit_of_measure}
                       </td>
 
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {formatNumber(
-                          balance.inventory_item.minimum_stock_level
-                        )}
-                      </td>
+                    
 
                       <td className="px-4 py-3">
                         {isOutOfStock ? (

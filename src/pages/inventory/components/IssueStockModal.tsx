@@ -8,6 +8,7 @@ import { useFarms } from '../../../hooks/useFarms'
 import { useInventoryItems } from '../../../hooks/useInventoryItems'
 import { useStockActions } from '../../../hooks/useStockActions'
 import type { StockBalance } from '../../../services/stockMovements'
+import SearchableSelect from '../../../components/SearchableSelect'
 
 interface IssueStockModalProps {
   balances: StockBalance[]
@@ -158,7 +159,7 @@ const IssueStockModal = ({
                     .filter((farm) => farm.is_active)
                     .map((farm) => (
                       <option key={farm.id} value={farm.id}>
-                        {farm.name} ({farm.farm_code})
+                        {farm.name}
                       </option>
                     ))}
                 </select>
@@ -168,24 +169,27 @@ const IssueStockModal = ({
                 <label className={labelClass}>
                   Inventory Item <span className="text-red-500">*</span>
                 </label>
-                <select
-                  required
+
+                <SearchableSelect
                   value={inventoryItemId}
-                  onChange={(event) =>
-                    setInventoryItemId(event.target.value)
+                  onChange={setInventoryItemId}
+                  disabled={!farmId || issuing}
+                  placeholder={
+                    farmId
+                      ? 'Select inventory item'
+                      : 'Select a farm first'
                   }
-                  disabled={!farmId}
-                  className={inputClass}
-                >
-                  <option value="">Select inventory item</option>
-                  {items
+                  searchPlaceholder="Search by item name or code..."
+                  noResultsMessage="No matching inventory items found."
+                  options={items
                     .filter((item) => item.is_active)
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} ({item.item_code})
-                      </option>
-                    ))}
-                </select>
+                    .map((item) => ({
+                      value: item.id,
+                      label: item.name,
+                      description: item.unit_of_measure,
+                      searchText: item.item_code || '',
+                    }))}
+                />
               </div>
             </div>
 

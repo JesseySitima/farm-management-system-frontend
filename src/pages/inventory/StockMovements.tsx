@@ -6,7 +6,7 @@ import {
   RefreshCw,
   Search,
   Package,
-  AlertTriangle,
+
   ArrowLeftRight,
 } from 'lucide-react'
 import { useStockMovements } from '../../hooks/useStockMovements'
@@ -45,28 +45,6 @@ const StockMovements = () => {
   const [activeTab, setActiveTab] = useState<Tab>('movements')
   const [searchTerm, setSearchTerm] = useState('')
 
-  const totalMovements = movements.length
-
-  const totalStockIn = movements
-    .filter((movement) =>
-      ['receipt', 'stock_in', 'purchase'].includes(
-        movement.movement_type.toLowerCase()
-      )
-    )
-    .reduce((total, movement) => total + movement.quantity, 0)
-
-  const totalStockOut = movements
-    .filter((movement) =>
-      ['issue', 'stock_out', 'consumption', 'sale'].includes(
-        movement.movement_type.toLowerCase()
-      )
-    )
-    .reduce((total, movement) => total + movement.quantity, 0)
-
-  const lowStockCount = balances.filter(
-    (balance) =>
-      balance.current_stock <= balance.inventory_item.minimum_stock_level
-  ).length
 
   const filteredMovements = useMemo(() => {
     const search = searchTerm.toLowerCase().trim()
@@ -131,76 +109,6 @@ const StockMovements = () => {
         </button>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Total Movements
-            </p>
-            <div className="rounded-lg bg-blue-50 p-2 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-              <ArrowLeftRight size={20} />
-            </div>
-          </div>
-          <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100">
-            {formatNumber(totalMovements)}
-          </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Recorded stock transactions
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Stock Received
-            </p>
-            <div className="rounded-lg bg-green-50 p-2 text-green-600 dark:bg-green-900/30 dark:text-green-400">
-              <ArrowDownLeft size={20} />
-            </div>
-          </div>
-          <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100">
-            {formatNumber(totalStockIn)}
-          </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Units recorded as received
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Stock Issued
-            </p>
-            <div className="rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400">
-              <ArrowUpRight size={20} />
-            </div>
-          </div>
-          <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100">
-            {formatNumber(totalStockOut)}
-          </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Units recorded as issued
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Low Stock Items
-            </p>
-            <div className="rounded-lg bg-red-50 p-2 text-red-600 dark:bg-red-900/30 dark:text-red-400">
-              <AlertTriangle size={20} />
-            </div>
-          </div>
-          <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100">
-            {formatNumber(lowStockCount)}
-          </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            At or below minimum stock level
-          </p>
-        </div>
-      </div>
 
       {/* Tabs */}
       <div className="border-b border-gray-200 dark:border-gray-800">
