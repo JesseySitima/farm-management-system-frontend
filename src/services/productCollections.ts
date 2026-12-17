@@ -1,6 +1,10 @@
 
 import api from './api'
 
+// ======================================================
+// RELATED TYPES
+// ======================================================
+
 export interface CollectionFarm {
   id: string
   name: string
@@ -34,6 +38,10 @@ export interface CollectionFlock {
   total_quantity: number
 }
 
+// ======================================================
+// PRODUCT COLLECTION
+// ======================================================
+
 export interface ProductCollection {
   id: string
   farm_id: string
@@ -57,6 +65,10 @@ export interface ProductCollection {
   livestock_flocks: CollectionFlock | null
 }
 
+// ======================================================
+// CREATE PRODUCT COLLECTION
+// ======================================================
+
 export interface CreateProductCollectionData {
   farm_id: string
   product_id: string
@@ -66,11 +78,23 @@ export interface CreateProductCollectionData {
   notes?: string
   quality_grade?: string
   rejected_quantity?: number
+
+  // Optional automatic packaging deduction
+  tray_inventory_item_id?: string | null
+  trays_to_deduct?: number
 }
+
+// ======================================================
+// API RESPONSE TYPES
+// ======================================================
 
 interface ProductCollectionsResponse {
   data: ProductCollection[]
 }
+
+// ======================================================
+// GET ALL PRODUCT COLLECTIONS
+// ======================================================
 
 export const getProductCollections = async (): Promise<ProductCollection[]> => {
   const response = await api.get<ProductCollectionsResponse>(
@@ -79,6 +103,10 @@ export const getProductCollections = async (): Promise<ProductCollection[]> => {
 
   return response.data.data
 }
+
+// ======================================================
+// CREATE PRODUCT COLLECTION
+// ======================================================
 
 export const createProductCollection = async (
   collectionData: CreateProductCollectionData

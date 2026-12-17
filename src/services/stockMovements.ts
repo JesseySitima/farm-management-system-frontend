@@ -54,6 +54,25 @@ export interface StockBalance {
   current_stock: number
 }
 
+
+export interface StockAvailability {
+  farm_id: string
+  inventory_item_id: string
+  inventory_item: StockBalanceInventoryItem | null
+  available_stock: number
+  required_quantity: number
+  sufficient_stock: boolean
+  shortage: number
+}
+
+
+interface StockAvailabilityResponse {
+  success: boolean
+  message: string
+  data: StockAvailability
+}
+
+
 interface StockMovementsResponse {
   success: boolean
   message: string
@@ -114,5 +133,26 @@ export const createStockAdjustment = async (
 ): Promise<void> => {
   await api.post('/stock-movements/adjustments', adjustmentData)
 }
+
+
+export const checkStockAvailability = async (
+  farmId: string,
+  inventoryItemId: string,
+  requiredQuantity: number
+): Promise<StockAvailability> => {
+  const response = await api.get<StockAvailabilityResponse>(
+    '/stock-movements/availability',
+    {
+      params: {
+        farm_id: farmId,
+        inventory_item_id: inventoryItemId,
+        required_quantity: requiredQuantity,
+      },
+    }
+  )
+
+  return response.data.data
+}
+
 
 
