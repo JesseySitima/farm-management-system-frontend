@@ -38,6 +38,12 @@ export interface CollectionFlock {
   total_quantity: number
 }
 
+export interface CollectionRecorder {
+  id: string
+  first_name: string
+  last_name: string
+}
+
 // ======================================================
 // PRODUCT COLLECTION
 // ======================================================
@@ -49,6 +55,7 @@ export interface ProductCollection {
   species_id: string
   livestock_id: string | null
   livestock_flock_id: string | null
+  recorded_by: string | null
   collection_date: string
   quantity: number
   rejected_quantity: number
@@ -63,6 +70,8 @@ export interface ProductCollection {
 
   livestock: CollectionLivestock | null
   livestock_flocks: CollectionFlock | null
+
+  recorder: CollectionRecorder | null
 }
 
 // ======================================================
