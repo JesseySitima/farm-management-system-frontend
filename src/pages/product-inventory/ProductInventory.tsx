@@ -1,14 +1,8 @@
 
 import { useState } from "react";
 import {
-  Boxes,
-  Warehouse,
-  Store,
-  Truck,
-  History,
   RefreshCw,
   Loader2,
-  ArrowLeftRight,
 } from "lucide-react";
 
 import { useProductStock } from "../../hooks/useProductStock";
@@ -22,12 +16,19 @@ import StockOverview from "./components/StockOverview";
 import MovementHistory from "./components/MovementHistory";
 import TransferManagement from "./components/TransferManagement";
 
+type InventoryView =
+  | "farm"
+  | "shop"
+  | "transit"
+  | "movements"
+  | "transfers";
+
 function ProductInventory() {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] =
+    useState<InventoryView>("farm");
 
   // PRODUCT STOCK
   const {
-    balances,
     farmStock,
     shopStock,
     transitStock,
@@ -49,69 +50,41 @@ function ProductInventory() {
 
   // REFRESH STOCK AND TRANSFERS
   const refreshAll = async () => {
-    await Promise.all([fetchStock(), fetchTransfers()]);
+    await Promise.all([
+      fetchStock(),
+      fetchTransfers(),
+    ]);
   };
 
   // CREATE AND DISPATCH PRODUCT TRANSFER
   const handleDispatch = async (
     data: CreateProductTransferData
   ) => {
-    // First create the transfer
     const transfer = await addTransfer(data);
 
-    // Then dispatch it immediately
     await dispatchTransfer(transfer.id);
 
-    // Refresh stock balances, movements and transfer records
     await refreshAll();
 
     return transfer;
   };
 
-  // INVENTORY TABS
-  const tabs = [
-    {
-      id: "overview",
-      label: "Stock Overview",
-      icon: Boxes,
-      count: balances.length,
-    },
-    {
-      id: "farm",
-      label: "Farm Stock",
-      icon: Warehouse,
-      count: farmStock.length,
-    },
-    {
-      id: "shop",
-      label: "Shop Stock",
-      icon: Store,
-      count: shopStock.length,
-    },
-    {
-      id: "transit",
-      label: "In Transit",
-      icon: Truck,
-      count: transitStock.length,
-    },
-    {
-      id: "movements",
-      label: "Movement History",
-      icon: History,
-      count: movements.length,
-    },
-    {
-      id: "transfers",
-      label: "Transfers",
-      icon: ArrowLeftRight,
-      count: transfers.length,
-    },
+  const isRefreshing = loading || transfersLoading;
+
+  const viewOptions = [
+    { value: "farm", label: "Farm Stock" },
+    { value: "shop", label: "Shop Stock" },
+    { value: "transit", label: "In Transit" },
+    { value: "movements", label: "Movement History" },
+    { value: "transfers", label: "Transfer Management" },
   ];
 
-  const isRefreshing = loading || transfersLoading;
+  const activeViewLabel =
+    viewOptions.find((option) => option.value === activeTab)?.label;
 
   return (
     <div className="space-y-6">
+
       {/* PAGE HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -120,7 +93,7 @@ function ProductInventory() {
           </h1>
 
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Monitor product stock across farms, shops and transfers.
+            Monitor and manage product stock across farms, shops and transfers.
           </p>
         </div>
 
@@ -128,13 +101,14 @@ function ProductInventory() {
           type="button"
           onClick={refreshAll}
           disabled={isRefreshing}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isRefreshing ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <RefreshCw className="h-4 w-4" />
           )}
+
           Refresh All
         </button>
       </div>
@@ -152,56 +126,68 @@ function ProductInventory() {
         </div>
       )}
 
-      {/* SUMMARY CARDS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
+      {/* INVENTORY VIEW SELECTOR */}
+      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <label
+            htmlFor="inventory-view"
+            className="block text-sm font-semibold text-gray-900 dark:text-white"
+          >
+            Inventory View
+          </label>
 
-          const tabLoading =
-            tab.id === "transfers" ? transfersLoading : loading;
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Select the inventory section you want to manage.
+          </p>
+        </div>
 
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`w-full rounded-xl border p-4 text-left transition ${
-                activeTab === tab.id
-                  ? "border-green-500 bg-green-50 dark:border-green-500 dark:bg-green-900/20"
-                  : "border-gray-200 bg-white hover:border-green-300 dark:border-gray-700 dark:bg-gray-800"
-              }`}
+        <select
+          id="inventory-view"
+          value={activeTab}
+          onChange={(e) =>
+            setActiveTab(e.target.value as InventoryView)
+          }
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 sm:w-64"
+        >
+          {viewOptions.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
             >
-              <div className="flex items-center justify-between">
-                <div className="rounded-lg bg-green-50 p-2 dark:bg-green-900/30">
-                  <Icon className="h-5 w-5 text-green-600 dark:text-green-400" />
-                </div>
-
-                <span className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {tabLoading ? "—" : tab.count}
-                </span>
-              </div>
-
-              <p className="mt-3 text-sm font-medium text-gray-600 dark:text-gray-300">
-                {tab.label}
-              </p>
-            </button>
-          );
-        })}
+              {option.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* SELECTED INVENTORY VIEW */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
-        {/* ALL STOCK */}
-        {activeTab === "overview" && (
-          <StockOverview
-            balances={balances}
-            loading={loading}
-            error={error}
-            fetchStock={fetchStock}
-          />
-        )}
+      <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 sm:p-6">
 
-        {/* FARM STOCK WITH DISPATCH */}
+        {/* SECTION HEADER */}
+        <div className="mb-5 border-b border-gray-200 pb-4 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {activeViewLabel}
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {activeTab === "farm" &&
+              "View available product stock across your farms."}
+
+            {activeTab === "shop" &&
+              "View product stock currently available in your shops."}
+
+            {activeTab === "transit" &&
+              "Monitor product stock currently being transferred."}
+
+            {activeTab === "movements" &&
+              "Review product stock receipts, issues and adjustments."}
+
+            {activeTab === "transfers" &&
+              "Manage and monitor product transfers between locations."}
+          </p>
+        </div>
+
+        {/* FARM STOCK */}
         {activeTab === "farm" && (
           <StockOverview
             balances={farmStock}
@@ -223,7 +209,7 @@ function ProductInventory() {
           />
         )}
 
-        {/* STOCK IN TRANSIT */}
+        {/* IN TRANSIT */}
         {activeTab === "transit" && (
           <StockOverview
             balances={transitStock}
@@ -241,7 +227,7 @@ function ProductInventory() {
           />
         )}
 
-        {/* TRANSFER RECORDS */}
+        {/* TRANSFER MANAGEMENT */}
         {activeTab === "transfers" && (
           <TransferManagement
             transfers={transfers}
@@ -250,6 +236,7 @@ function ProductInventory() {
             fetchTransfers={fetchTransfers}
           />
         )}
+
       </div>
     </div>
   );

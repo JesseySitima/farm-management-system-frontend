@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   X,
@@ -172,7 +171,6 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
             >
               <Users size={17} />
               Assigned Users
-
               <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">
                 {shopAssignments.length}
               </span>
@@ -244,11 +242,7 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
                       icon={Map}
                     />
 
-                    <DetailItem
-                      label="Region"
-                      value={shop.region}
-                      icon={Map}
-                    />
+                    <DetailItem label="Region" value={shop.region} icon={Map} />
                   </div>
                 </div>
 
@@ -441,6 +435,7 @@ function ViewShopModal({ shop, onClose }: ViewShopModalProps) {
       {/* Assign User Modal */}
       {showAssignModal && (
         <AssignShopUserModal
+          shop={shop}
           onClose={() => setShowAssignModal(false)}
           onSuccess={fetchAssignments}
         />

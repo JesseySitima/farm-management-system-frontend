@@ -90,6 +90,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "store",
       section: "Shop Management",
     },
+    {
+      label: "Shop Sales",
+      path: "/shop-sales",
+      icon: "chart-no-axes-combined",
+      section: "Shop Management",
+    },
 
     /*
 {

@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
-import { X, Loader2, Package, Truck } from "lucide-react";
+import { X, Loader2, Package, Truck, Egg } from "lucide-react";
 import { toast } from "sonner";
 
 import { getActiveFarms, type Farm } from "../../../services/farms";
@@ -20,6 +20,11 @@ interface CreateProductTransferModalProps {
   onCreate: (data: CreateProductTransferData) => Promise<ProductTransfer>;
 }
 
+// Standard egg tray capacity
+const EGGS_PER_TRAY = 30;
+
+type EggEntryMode = "trays" | "loose";
+
 function CreateProductTransferModal({
   initialFarmId,
   initialProductId,
@@ -33,6 +38,10 @@ function CreateProductTransferModal({
 
   const [shopId, setShopId] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [trays, setTrays] = useState("");
+  const [looseEggs, setLooseEggs] = useState("");
+  const [eggEntryMode, setEggEntryMode] =
+    useState<EggEntryMode>("trays");
   const [notes, setNotes] = useState("");
 
   const [loading, setLoading] = useState(true);
@@ -76,6 +85,40 @@ function CreateProductTransferModal({
     (product) => product.id === initialProductId
   );
 
+  // Identify egg products using their name or unit of measure.
+  const isEggProduct = selectedProduct
+    ? /egg/i.test(selectedProduct.name) ||
+      /egg/i.test(selectedProduct.unit_of_measure)
+    : false;
+
+  const formatQuantity = (value: number) =>
+    value.toLocaleString("en-MW", {
+      maximumFractionDigits: 2,
+    });
+
+  // Calculate actual dispatch quantity in individual eggs.
+  const dispatchQuantity = isEggProduct
+    ? eggEntryMode === "trays"
+      ? (Number(trays) || 0) * EGGS_PER_TRAY
+      : Number(looseEggs) || 0
+    : Number(quantity) || 0;
+
+  // Convert available stock into trays and remaining loose eggs.
+  const availableTrays = Math.floor(
+    availableStock / EGGS_PER_TRAY
+  );
+
+  const availableLooseEggs =
+    availableStock % EGGS_PER_TRAY;
+
+  // Convert the selected dispatch quantity into trays and loose eggs.
+  const dispatchTrays = Math.floor(
+    dispatchQuantity / EGGS_PER_TRAY
+  );
+
+  const dispatchLooseEggs =
+    dispatchQuantity % EGGS_PER_TRAY;
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -84,10 +127,17 @@ function CreateProductTransferModal({
       return;
     }
 
-    const dispatchQuantity = Number(quantity);
+    if (
+      isEggProduct &&
+      (eggEntryMode === "trays"
+        ? !trays || !Number.isInteger(Number(trays))
+        : !looseEggs || !Number.isInteger(Number(looseEggs)))
+    ) {
+      toast.error("Enter a valid whole number");
+      return;
+    }
 
     if (
-      !quantity ||
       !Number.isFinite(dispatchQuantity) ||
       dispatchQuantity <= 0
     ) {
@@ -130,14 +180,10 @@ function CreateProductTransferModal({
     }
   };
 
-  const formatQuantity = (value: number) =>
-    value.toLocaleString("en-MW", {
-      maximumFractionDigits: 2,
-    });
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-800">
+
         {/* HEADER */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
           <div>
@@ -186,6 +232,7 @@ function CreateProductTransferModal({
             className="flex min-h-0 flex-1 flex-col"
           >
             <div className="space-y-5 overflow-y-auto p-6">
+
               {/* SOURCE FARM */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -217,16 +264,43 @@ function CreateProductTransferModal({
                       {selectedProduct.name}
                     </p>
 
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                      Code: {selectedProduct.product_code}
-                    </p>
+                    {isEggProduct ? (
+                      <div className="mt-3 grid grid-cols-2 gap-3">
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Available Eggs
+                          </p>
+                          <p className="mt-1 text-lg font-bold text-green-700 dark:text-green-400">
+                            {formatQuantity(availableStock)}
+                          </p>
+                        </div>
 
-                    <p className="mt-2 text-sm font-medium text-green-700 dark:text-green-400">
-                      Available: {formatQuantity(availableStock)}{" "}
-                      {selectedProduct.unit_of_measure}
-                    </p>
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Available Trays
+                          </p>
+                          <p className="mt-1 text-lg font-bold text-green-700 dark:text-green-400">
+                            {formatQuantity(availableTrays)}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm font-medium text-green-700 dark:text-green-400">
+                        Available: {formatQuantity(availableStock)}{" "}
+                        {selectedProduct.unit_of_measure}
+                      </p>
+                    )}
                   </div>
                 </div>
+
+                {isEggProduct && (
+                  <div className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-gray-700/50 dark:text-gray-300">
+                    {availableTrays} full trays
+                    {availableLooseEggs > 0 &&
+                      ` + ${availableLooseEggs} loose eggs`}
+                    {" "}({EGGS_PER_TRAY} eggs per tray)
+                  </div>
+                )}
               </div>
 
               {/* DESTINATION SHOP */}
@@ -247,7 +321,6 @@ function CreateProductTransferModal({
                   {shops.map((shop: Shop) => (
                     <option key={shop.id} value={shop.id}>
                       {shop.name}
-                      {shop.shop_code ? ` (${shop.shop_code})` : ""}
                     </option>
                   ))}
                 </select>
@@ -259,30 +332,160 @@ function CreateProductTransferModal({
                 )}
               </div>
 
-              {/* QUANTITY */}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Quantity to Dispatch{" "}
-                  <span className="text-red-500">*</span>
-                </label>
+              {/* EGG QUANTITY */}
+              {isEggProduct ? (
+                <div className="space-y-4">
 
-                <input
-                  type="number"
-                  min="0.01"
-                  max={availableStock}
-                  step="any"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  required
-                  placeholder="Enter quantity"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-                />
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Quantity to Dispatch{" "}
+                      <span className="text-red-500">*</span>
+                    </label>
 
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Maximum dispatch quantity: {formatQuantity(availableStock)}{" "}
-                  {selectedProduct.unit_of_measure}
-                </p>
-              </div>
+                    <div className="grid grid-cols-2 gap-2 rounded-lg bg-gray-100 p-1 dark:bg-gray-700">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEggEntryMode("trays");
+                          setLooseEggs("");
+                        }}
+                        className={`flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition ${
+                          eggEntryMode === "trays"
+                            ? "bg-white text-green-700 shadow-sm dark:bg-gray-600 dark:text-green-400"
+                            : "text-gray-600 dark:text-gray-300"
+                        }`}
+                      >
+                        <Package className="h-4 w-4" />
+                        Trays
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEggEntryMode("loose");
+                          setTrays("");
+                        }}
+                        className={`flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition ${
+                          eggEntryMode === "loose"
+                            ? "bg-white text-green-700 shadow-sm dark:bg-gray-600 dark:text-green-400"
+                            : "text-gray-600 dark:text-gray-300"
+                        }`}
+                      >
+                        <Egg className="h-4 w-4" />
+                        Loose Eggs
+                      </button>
+                    </div>
+                  </div>
+
+                  {eggEntryMode === "trays" ? (
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Number of Trays
+                      </label>
+
+                      <input
+                        type="number"
+                        min="1"
+                        max={availableTrays}
+                        step="1"
+                        value={trays}
+                        onChange={(e) => setTrays(e.target.value)}
+                        required
+                        placeholder="Enter number of trays"
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                      />
+
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Maximum: {availableTrays} full trays
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Number of Loose Eggs
+                      </label>
+
+                      <input
+                        type="number"
+                        min="1"
+                        max={availableStock}
+                        step="1"
+                        value={looseEggs}
+                        onChange={(e) => setLooseEggs(e.target.value)}
+                        required
+                        placeholder="Enter number of eggs"
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                      />
+
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Maximum: {formatQuantity(availableStock)} eggs
+                      </p>
+                    </div>
+                  )}
+
+                  {/* LIVE DISPATCH SUMMARY */}
+                  <div className="rounded-xl border border-green-200 bg-green-50 p-4 dark:border-green-900/50 dark:bg-green-900/10">
+                    <div className="flex items-center gap-2">
+                      <Egg className="h-4 w-4 text-green-700 dark:text-green-400" />
+                      <p className="text-sm font-semibold text-green-800 dark:text-green-400">
+                        Dispatch Summary
+                      </p>
+                    </div>
+
+                    <div className="mt-3 space-y-2 text-sm">
+                      <div className="flex justify-between text-gray-600 dark:text-gray-300">
+                        <span>Full trays</span>
+                        <span className="font-medium">
+                          {formatQuantity(dispatchTrays)}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between text-gray-600 dark:text-gray-300">
+                        <span>Loose eggs</span>
+                        <span className="font-medium">
+                          {formatQuantity(dispatchLooseEggs)}
+                        </span>
+                      </div>
+
+                      <div className="my-2 border-t border-green-200 dark:border-green-900/50" />
+
+                      <div className="flex justify-between">
+                        <span className="font-semibold text-gray-800 dark:text-white">
+                          Total Eggs
+                        </span>
+                        <span className="text-lg font-bold text-green-700 dark:text-green-400">
+                          {formatQuantity(dispatchQuantity)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* NORMAL PRODUCT QUANTITY */
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Quantity to Dispatch{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    type="number"
+                    min="0.01"
+                    max={availableStock}
+                    step="any"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                    required
+                    placeholder="Enter quantity"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                  />
+
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Maximum dispatch quantity: {formatQuantity(availableStock)}{" "}
+                    {selectedProduct.unit_of_measure}
+                  </p>
+                </div>
+              )}
 
               {/* NOTES */}
               <div>
