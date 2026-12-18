@@ -1,3 +1,4 @@
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   Search,
@@ -19,8 +20,11 @@ import type { CreateSaleItem, PaymentMethod } from "../../services/sales";
 
 interface CartItem {
   product_id: string;
+  selling_unit_id: string;
   product_name: string;
   unit_of_measure: string;
+  selling_unit_name: string;
+  conversion_factor: number;
   selling_price: number;
   available_stock: number;
   quantity: number;
@@ -51,6 +55,9 @@ function NewSale() {
       maximumFractionDigits: 2,
     }).format(amount);
 
+  const formatQuantity = (quantity: number) =>
+    Number(quantity.toFixed(2)).toString();
+
   const filteredProducts = useMemo(() => {
     const term = search.toLowerCase().trim();
 
@@ -71,24 +78,77 @@ function NewSale() {
   const discountAmount = Math.max(0, Number(discount) || 0);
   const total = Math.max(0, subtotal - discountAmount);
 
-  const addToCart = (product: (typeof saleableProducts)[number]) => {
-    const sellingPrice = product.selling_price;
+  // Calculate the stock already reserved in the cart for a product.
+  const getRemainingStock = (productId: string) => {
+    const product = saleableProducts.find(
+      (item) => item.product_id === productId,
+    );
 
-    if (sellingPrice === null) return;
+    if (!product) return 0;
+
+    const reservedStock = cart
+      .filter((item) => item.product_id === productId)
+      .reduce(
+        (sum, item) => sum + item.quantity * item.conversion_factor,
+        0,
+      );
+
+    return Math.max(0, product.available_stock - reservedStock);
+  };
+
+  const addToCart = (
+    product: (typeof saleableProducts)[number],
+    sellingUnitId: string,
+  ) => {
+    const sellingUnit = product.selling_units.find(
+      (unit) => unit.id === sellingUnitId,
+    );
+
+    if (!sellingUnit) {
+      toast.error("Please select a valid selling unit.");
+      return;
+    }
+
+    const remainingStock = getRemainingStock(product.product_id);
+
+    if (sellingUnit.conversion_factor > remainingStock) {
+      toast.error("Insufficient stock for this selling unit.");
+      return;
+    }
 
     setCart((current) => {
       const existing = current.find(
-        (item) => item.product_id === product.product_id,
+        (item) =>
+          item.product_id === product.product_id &&
+          item.selling_unit_id === sellingUnit.id,
       );
 
       if (existing) {
-        if (existing.quantity + 1 > product.available_stock) {
+        const newBaseQuantity =
+          (existing.quantity + 1) * sellingUnit.conversion_factor;
+
+        const otherReservedStock = current
+          .filter(
+            (item) =>
+              item.product_id === product.product_id &&
+              item.selling_unit_id !== sellingUnit.id,
+          )
+          .reduce(
+            (sum, item) => sum + item.quantity * item.conversion_factor,
+            0,
+          );
+
+        if (
+          newBaseQuantity + otherReservedStock >
+          product.available_stock
+        ) {
           toast.error("You cannot exceed the available stock.");
           return current;
         }
 
         return current.map((item) =>
-          item.product_id === product.product_id
+          item.product_id === product.product_id &&
+          item.selling_unit_id === sellingUnit.id
             ? { ...item, quantity: item.quantity + 1 }
             : item,
         );
@@ -98,9 +158,12 @@ function NewSale() {
         ...current,
         {
           product_id: product.product_id,
+          selling_unit_id: sellingUnit.id,
           product_name: product.product_name,
           unit_of_measure: product.unit_of_measure,
-          selling_price: sellingPrice,
+          selling_unit_name: sellingUnit.unit_name,
+          conversion_factor: sellingUnit.conversion_factor,
+          selling_price: sellingUnit.selling_price,
           available_stock: product.available_stock,
           quantity: 1,
         },
@@ -108,26 +171,64 @@ function NewSale() {
     });
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (
+    productId: string,
+    sellingUnitId: string,
+    quantity: number,
+  ) => {
     if (!Number.isFinite(quantity) || quantity <= 0) return;
 
-    setCart((current) =>
-      current.map((item) => {
-        if (item.product_id !== productId) return item;
+    setCart((current) => {
+      const target = current.find(
+        (item) =>
+          item.product_id === productId &&
+          item.selling_unit_id === sellingUnitId,
+      );
 
-        if (quantity > item.available_stock) {
-          toast.error("Quantity exceeds available stock.");
-          return item;
-        }
+      if (!target) return current;
 
-        return { ...item, quantity };
-      }),
-    );
+      const otherReservedStock = current
+        .filter(
+          (item) =>
+            item.product_id === productId &&
+            item.selling_unit_id !== sellingUnitId,
+        )
+        .reduce(
+          (sum, item) => sum + item.quantity * item.conversion_factor,
+          0,
+        );
+
+      const requiredStock = quantity * target.conversion_factor;
+
+      if (
+        requiredStock + otherReservedStock >
+        target.available_stock
+      ) {
+        toast.error("Quantity exceeds the available stock.");
+        return current;
+      }
+
+      return current.map((item) =>
+        item.product_id === productId &&
+        item.selling_unit_id === sellingUnitId
+          ? { ...item, quantity }
+          : item,
+      );
+    });
   };
 
-  const removeFromCart = (productId: string) => {
+  const removeFromCart = (
+    productId: string,
+    sellingUnitId: string,
+  ) => {
     setCart((current) =>
-      current.filter((item) => item.product_id !== productId),
+      current.filter(
+        (item) =>
+          !(
+            item.product_id === productId &&
+            item.selling_unit_id === sellingUnitId
+          ),
+      ),
     );
   };
 
@@ -151,6 +252,7 @@ function NewSale() {
 
     const items: CreateSaleItem[] = cart.map((item) => ({
       product_id: item.product_id,
+      selling_unit_id: item.selling_unit_id,
       quantity: item.quantity,
     }));
 
@@ -196,7 +298,7 @@ function NewSale() {
             New Sale
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Select products, add them to the cart and complete the sale.
+            Select products, choose selling units and complete the sale.
           </p>
         </div>
 
@@ -226,11 +328,7 @@ function NewSale() {
           <p className="font-semibold text-gray-900 dark:text-white">
             {shop?.name || "No shop assigned"}
           </p>
-          {shop?.shop_code && (
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {shop.shop_code}
-            </p>
-          )}
+       
         </div>
       </div>
 
@@ -254,15 +352,13 @@ function NewSale() {
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           {/* Product Selection */}
           <div className="space-y-4 xl:col-span-2">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Available Products
-                </h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {saleableProducts.length} products available for sale
-                </p>
-              </div>
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                Available Products
+              </h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {saleableProducts.length} products available for sale
+              </p>
             </div>
 
             <div className="relative">
@@ -293,9 +389,7 @@ function NewSale() {
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {filteredProducts.map((product) => {
-                  const cartItem = cart.find(
-                    (item) => item.product_id === product.product_id,
-                  );
+                  const remainingStock = getRemainingStock(product.product_id);
 
                   return (
                     <div
@@ -308,6 +402,7 @@ function NewSale() {
                             {product.product_name}
                           </h3>
                           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Stock: {formatQuantity(product.available_stock)}{" "}
                             {product.unit_of_measure}
                           </p>
                         </div>
@@ -315,31 +410,64 @@ function NewSale() {
                         <Package className="h-5 w-5 shrink-0 text-gray-400" />
                       </div>
 
-                      <div className="mt-4 flex items-end justify-between gap-3">
-                        <div>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            Selling Price
-                          </p>
-                          <p className="font-bold text-green-700 dark:text-green-400">
-                            {formatCurrency(product.selling_price ?? 0)}
-                          </p>
-                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            Stock: {product.available_stock}{" "}
-                            {product.unit_of_measure}
-                          </p>
-                        </div>
+                      <div className="mt-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-700/40">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                          Selling prices
+                        </p>
 
-                        <button
-                          type="button"
-                          onClick={() => addToCart(product)}
-                          disabled={
-                            cartItem?.quantity === product.available_stock
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Plus className="h-4 w-4" />
-                          Add
-                        </button>
+                        <div className="space-y-2">
+                          {product.selling_units.map((unit) => {
+                            const cartItem = cart.find(
+                              (item) =>
+                                item.product_id === product.product_id &&
+                                item.selling_unit_id === unit.id,
+                            );
+
+                            const canAdd =
+                              remainingStock >= unit.conversion_factor;
+
+                            return (
+                              <div
+                                key={unit.id}
+                                className="flex items-center justify-between gap-2"
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                                    {unit.unit_name}
+                                   
+                                  </p>
+                                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                                    {formatCurrency(unit.selling_price)}
+                                    {unit.conversion_factor !== 1 &&
+                                      ` · ${formatQuantity(unit.conversion_factor)} ${product.unit_of_measure}`}
+                                  </p>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    addToCart(product, unit.id)
+                                  }
+                                  disabled={!canAdd}
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                  {cartItem ? "Add more" : "Add"}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between text-xs">
+                        <span className="text-gray-500 dark:text-gray-400">
+                          Available for new items
+                        </span>
+                        <span className="font-semibold text-gray-700 dark:text-gray-300">
+                          {formatQuantity(remainingStock)}{" "}
+                          {product.unit_of_measure}
+                        </span>
                       </div>
                     </div>
                   );
@@ -394,7 +522,7 @@ function NewSale() {
                 <div className="max-h-[380px] space-y-3 overflow-y-auto pr-1">
                   {cart.map((item) => (
                     <div
-                      key={item.product_id}
+                      key={`${item.product_id}-${item.selling_unit_id}`}
                       className="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -403,14 +531,21 @@ function NewSale() {
                             {item.product_name}
                           </p>
                           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            {formatCurrency(item.selling_price)} /{" "}
+                            {item.selling_unit_name} ·{" "}
+                            {formatCurrency(item.selling_price)} per unit
+                          </p>
+                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            1 {item.selling_unit_name} ={" "}
+                            {formatQuantity(item.conversion_factor)}{" "}
                             {item.unit_of_measure}
                           </p>
                         </div>
 
                         <button
                           type="button"
-                          onClick={() => removeFromCart(item.product_id)}
+                          onClick={() =>
+                            removeFromCart(item.product_id, item.selling_unit_id)
+                          }
                           className="rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
                           title="Remove item"
                         >
@@ -423,9 +558,13 @@ function NewSale() {
                           <button
                             type="button"
                             onClick={() =>
-                              updateQuantity(item.product_id, item.quantity - 1)
+                              updateQuantity(
+                                item.product_id,
+                                item.selling_unit_id,
+                                item.quantity - 1,
+                              )
                             }
-                            disabled={item.quantity <= 0.01}
+                            disabled={item.quantity <= 1}
                             className="rounded-md border border-gray-300 p-1.5 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
                           >
                             <Minus className="h-3 w-3" />
@@ -433,13 +572,16 @@ function NewSale() {
 
                           <input
                             type="number"
-                            min="0.01"
-                            max={item.available_stock}
-                            step="any"
+                            min="1"
+                            max={Math.floor(
+                              item.available_stock / item.conversion_factor,
+                            )}
+                            step="1"
                             value={item.quantity}
                             onChange={(event) =>
                               updateQuantity(
                                 item.product_id,
+                                item.selling_unit_id,
                                 Number(event.target.value),
                               )
                             }
@@ -449,9 +591,16 @@ function NewSale() {
                           <button
                             type="button"
                             onClick={() =>
-                              updateQuantity(item.product_id, item.quantity + 1)
+                              updateQuantity(
+                                item.product_id,
+                                item.selling_unit_id,
+                                item.quantity + 1,
+                              )
                             }
-                            disabled={item.quantity >= item.available_stock}
+                            disabled={
+                              getRemainingStock(item.product_id) <
+                              item.conversion_factor
+                            }
                             className="rounded-md border border-gray-300 p-1.5 text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
                           >
                             <Plus className="h-3 w-3" />
@@ -488,7 +637,7 @@ function NewSale() {
                     step="any"
                     value={discount}
                     onChange={(event) => setDiscount(event.target.value)}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-green-500 dark:border-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-green-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                   />
                 </div>
 

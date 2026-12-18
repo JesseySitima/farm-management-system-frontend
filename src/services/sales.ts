@@ -9,6 +9,7 @@ export type PaymentMethod =
 
 export interface CreateSaleItem {
   product_id: string;
+  selling_unit_id: string;
   quantity: number;
 }
 

@@ -7,6 +7,8 @@ import {
   Tag,
   RefreshCw,
   Ruler,
+  Pencil,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,6 +47,11 @@ function ShopProductPricing({
   const [sellingPrice, setSellingPrice] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // Tracks which existing price is being edited
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+
+  const isEditing = editingPriceId !== null;
+
   // LOAD PRODUCTS
   useEffect(() => {
     const fetchProducts = async () => {
@@ -79,19 +86,20 @@ function ShopProductPricing({
         setUnitsLoading(true);
         setSellingUnits([]);
         setSellingUnitId("");
-        setSellingPrice("");
 
         const data = await getSellingUnitsByProduct(productId);
 
         setSellingUnits(data);
 
-        // Select default selling unit automatically
-        const defaultUnit = data.find((unit) => unit.is_default);
+        // Only select the default automatically when not editing.
+        if (!editingPriceId) {
+          const defaultUnit = data.find((unit) => unit.is_default);
 
-        if (defaultUnit) {
-          setSellingUnitId(defaultUnit.id);
-        } else if (data.length > 0) {
-          setSellingUnitId(data[0].id);
+          if (defaultUnit) {
+            setSellingUnitId(defaultUnit.id);
+          } else if (data.length > 0) {
+            setSellingUnitId(data[0].id);
+          }
         }
       } catch (err: any) {
         toast.error(
@@ -116,7 +124,6 @@ function ShopProductPricing({
     [sellingUnits, sellingUnitId]
   );
 
-  // FIND PRICE FOR THE SELECTED PRODUCT AND SELLING UNIT
   const existingPrice = useMemo(
     () =>
       prices.find(
@@ -140,6 +147,7 @@ function ShopProductPricing({
     setSellingUnits([]);
     setSellingUnitId("");
     setSellingPrice("");
+    setEditingPriceId(null);
   };
 
   // HANDLE SELLING UNIT SELECTION
@@ -155,6 +163,61 @@ function ShopProductPricing({
     setSellingPrice(
       existing ? String(existing.selling_price) : ""
     );
+
+    setEditingPriceId(existing?.id ?? null);
+  };
+
+  // START EDITING AN EXISTING PRICE
+  const handleEdit = async (price: (typeof prices)[number]) => {
+    if (!isShopActive || submitting) return;
+
+    try {
+      setEditingPriceId(price.id);
+      setProductId(price.product_id);
+      setSellingUnitId(price.selling_unit_id);
+      setSellingPrice(String(price.selling_price));
+
+      setSellingUnits([]);
+
+      const units = await getSellingUnitsByProduct(price.product_id);
+
+      setSellingUnits(units);
+
+      // Confirm the selected selling unit is still available.
+      const unitExists = units.some(
+        (unit) => unit.id === price.selling_unit_id
+      );
+
+      if (!unitExists) {
+        toast.error("This selling unit is no longer active.");
+        handleCancelEditing();
+        return;
+      }
+
+      setSellingUnitId(price.selling_unit_id);
+
+      // Bring the form into view.
+      document.getElementById("shop-product-pricing-form")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    } catch (err: any) {
+      setEditingPriceId(null);
+
+      toast.error(
+        err.response?.data?.message ||
+          "Failed to load price for editing"
+      );
+    }
+  };
+
+  // CANCEL EDITING
+  const handleCancelEditing = () => {
+    setEditingPriceId(null);
+    setProductId("");
+    setSellingUnits([]);
+    setSellingUnitId("");
+    setSellingPrice("");
   };
 
   // HANDLE PRICE SUBMISSION
@@ -189,14 +252,16 @@ function ShopProductPricing({
       });
 
       toast.success(
-        existingPrice
+        isEditing
           ? "Selling unit price updated successfully"
-          : "Selling unit price added successfully"
+          : existingPrice
+            ? "Selling unit price updated successfully"
+            : "Selling unit price added successfully"
       );
 
       await fetchPrices();
 
-      setSellingPrice("");
+      handleCancelEditing();
     } catch (err: any) {
       toast.error(err.message || "Failed to save product price");
     } finally {
@@ -222,21 +287,45 @@ function ShopProductPricing({
 
   return (
     <div className="space-y-6">
-      {/* SET PRODUCT PRICE */}
-      <div className="rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-            <Tag className="w-5 h-5 text-green-600 dark:text-green-400" />
+      {/* SET / EDIT PRODUCT PRICE */}
+      <div
+        id="shop-product-pricing-form"
+        className="rounded-xl border border-gray-200 dark:border-gray-700 p-5"
+      >
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
+              {isEditing ? (
+                <Pencil className="w-5 h-5 text-green-600 dark:text-green-400" />
+              ) : (
+                <Tag className="w-5 h-5 text-green-600 dark:text-green-400" />
+              )}
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-gray-900 dark:text-white">
+                {isEditing ? "Edit Product Selling Price" : "Set Product Selling Price"}
+              </h3>
+
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {isEditing
+                  ? "Update the selling price for this product and unit."
+                  : "Configure different prices for each selling unit in this shop."}
+              </p>
+            </div>
           </div>
 
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white">
-              Set Product Selling Price
-            </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Configure different prices for each selling unit in this shop.
-            </p>
-          </div>
+          {isEditing && (
+            <button
+              type="button"
+              onClick={handleCancelEditing}
+              disabled={submitting}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+            >
+              <X className="w-4 h-4" />
+              Cancel
+            </button>
+          )}
         </div>
 
         {!isShopActive && (
@@ -256,7 +345,7 @@ function ShopProductPricing({
               <select
                 value={productId}
                 onChange={(e) => handleProductChange(e.target.value)}
-                disabled={!isShopActive || submitting}
+                disabled={!isShopActive || submitting || isEditing}
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
               >
                 <option value="">Select a product</option>
@@ -283,7 +372,8 @@ function ShopProductPricing({
                   !productId ||
                   unitsLoading ||
                   sellingUnits.length === 0 ||
-                  submitting
+                  submitting ||
+                  isEditing
                 }
                 className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
               >
@@ -326,7 +416,6 @@ function ShopProductPricing({
             </div>
           </div>
 
-          {/* UNIT INFORMATION */}
           {selectedUnit && (
             <div className="flex items-start gap-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-700 dark:text-blue-300">
               <Ruler className="w-4 h-4 mt-0.5 shrink-0" />
@@ -364,11 +453,19 @@ function ShopProductPricing({
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
+              ) : isEditing ? (
+                <Pencil className="w-4 h-4" />
               ) : (
                 <Plus className="w-4 h-4" />
               )}
 
-              {existingPrice ? "Update Price" : "Add Price"}
+              {submitting
+                ? "Saving..."
+                : isEditing
+                  ? "Update Price"
+                  : existingPrice
+                    ? "Update Price"
+                    : "Add Price"}
             </button>
           </div>
         </form>
@@ -381,6 +478,7 @@ function ShopProductPricing({
             <h3 className="font-semibold text-gray-900 dark:text-white">
               Shop Product Prices
             </h3>
+
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {prices.length} selling unit price(s) configured
             </p>
@@ -445,6 +543,10 @@ function ShopProductPricing({
                   <th className="px-5 py-3 text-right font-medium text-gray-500 dark:text-gray-400">
                     Selling Price
                   </th>
+
+                  <th className="px-5 py-3 text-center font-medium text-gray-500 dark:text-gray-400">
+                    Actions
+                  </th>
                 </tr>
               </thead>
 
@@ -452,7 +554,11 @@ function ShopProductPricing({
                 {prices.map((price) => (
                   <tr
                     key={price.id}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className={`hover:bg-gray-50 dark:hover:bg-gray-800/50 ${
+                      editingPriceId === price.id
+                        ? "bg-green-50/70 dark:bg-green-900/10"
+                        : ""
+                    }`}
                   >
                     <td className="px-5 py-4 font-medium text-gray-900 dark:text-white">
                       {price.product?.name ||
@@ -465,6 +571,7 @@ function ShopProductPricing({
 
                     <td className="px-5 py-4 text-gray-700 dark:text-gray-300">
                       {price.selling_unit?.unit_name || "—"}
+
                       {price.selling_unit?.is_default && (
                         <span className="ml-2 text-xs text-green-600 dark:text-green-400">
                           Default
@@ -479,6 +586,31 @@ function ShopProductPricing({
 
                     <td className="px-5 py-4 text-right font-semibold text-gray-900 dark:text-white">
                       {formatCurrency(Number(price.selling_price))}
+                    </td>
+
+                    <td className="px-5 py-4 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(price)}
+                        disabled={
+                          !isShopActive ||
+                          submitting ||
+                          editingPriceId === price.id
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-green-200 dark:border-green-800 px-3 py-1.5 text-sm font-medium text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {editingPriceId === price.id ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            Editing
+                          </>
+                        ) : (
+                          <>
+                            <Pencil className="w-3.5 h-3.5" />
+                            Edit
+                          </>
+                        )}
+                      </button>
                     </td>
                   </tr>
                 ))}
