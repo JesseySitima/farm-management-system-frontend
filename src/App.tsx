@@ -32,6 +32,7 @@ import MySalesReports from "./pages/sales-person/MySalesReports";
 import ShopDailyReportsPage from "./pages/shops/ShopDailyReportsPage";
 import ShopSales from "./pages/shops/components/ShopSales";
 import ServiceCategories from "./pages/services/ServiceCategories";
+import Services from "./pages/services/Services";
 
 function App() {
   return (
@@ -46,6 +47,7 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/farms" element={<FarmsPage />} />
+
             <Route path="/employees" element={<EmployeesPage />} />
             <Route
               path="/employee-cash-advances"
@@ -92,6 +94,7 @@ function App() {
               path="/services/categories"
               element={<ServiceCategories />}
             />
+            <Route path="/services" element={<Services />} />
           </Route>
         </Route>
 

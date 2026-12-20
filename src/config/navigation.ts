@@ -61,6 +61,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Farm Management",
     },
     {
+      label: "Services",
+      path: "/services",
+      icon: "folder-tree",
+      section: "Farm Management",
+    },
+    {
       label: "Employees",
       path: "/employees",
       icon: "users",
