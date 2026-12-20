@@ -79,3 +79,71 @@ export const getSaleById = async (
   const response = await api.get(`/sales/${saleId}`);
   return response.data.data;
 };
+
+
+export interface ShopSalesSummary {
+  total_revenue: number;
+  total_transactions: number;
+  average_transaction: number;
+  total_discounts: number;
+  today_revenue: number;
+}
+
+export interface RevenueTrend {
+  date: string;
+  revenue: number;
+  transactions: number;
+}
+
+export interface ShopPerformance {
+  shop_id: string;
+  shop_name: string;
+  shop_code: string;
+  total_transactions: number;
+  total_revenue: number;
+  average_transaction: number;
+}
+
+export interface PaymentBreakdown {
+  payment_method: PaymentMethod;
+  transactions: number;
+  revenue: number;
+}
+
+export interface TopSellingProduct {
+  product_id: string;
+  product_name: string;
+  product_code: string;
+  unit_of_measure: string;
+  base_quantity_sold: number;
+  total_revenue: number;
+  transaction_count: number;
+}
+
+export interface ShopSalesAnalytics {
+  summary: ShopSalesSummary;
+  revenue_trend: RevenueTrend[];
+  shop_performance: ShopPerformance[];
+  payment_breakdown: PaymentBreakdown[];
+  top_products: TopSellingProduct[];
+}
+
+export interface ShopSalesAnalyticsFilters {
+  start_date: string;
+  end_date: string;
+  shop_id?: string;
+}
+
+export const getShopSalesAnalytics = async (
+  filters: ShopSalesAnalyticsFilters
+): Promise<ShopSalesAnalytics> => {
+  const response = await api.get("/sales/analytics", {
+    params: {
+      start_date: filters.start_date,
+      end_date: filters.end_date,
+      ...(filters.shop_id ? { shop_id: filters.shop_id } : {}),
+    },
+  });
+
+  return response.data.data;
+};
