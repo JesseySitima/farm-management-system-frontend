@@ -60,12 +60,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "warehouse",
       section: "Farm Management",
     },
-    {
-      label: "Services",
-      path: "/services",
-      icon: "folder-tree",
-      section: "Farm Management",
-    },
+
     {
       label: "Employees",
       path: "/employees",
@@ -173,6 +168,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Reports & Analytics",
     },
     {
+      label: "Service Sales",
+      path: "/service-sales",
+      icon: "receipt",
+      section: "Services Management",
+    },
+    {
       label: "Species",
       path: "/species",
       icon: "paw-print",
@@ -199,6 +200,12 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Service Categories",
       path: "/services/categories",
+      icon: "folder-tree",
+      section: "Configuration",
+    },
+    {
+      label: "Services",
+      path: "/services",
       icon: "folder-tree",
       section: "Configuration",
     },
