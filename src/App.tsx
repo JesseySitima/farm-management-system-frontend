@@ -31,6 +31,7 @@ import EmployeeCashAdvancesPage from "./pages/employees/EmployeeCashAdvancesPage
 import MySalesReports from "./pages/sales-person/MySalesReports";
 import ShopDailyReportsPage from "./pages/shops/ShopDailyReportsPage";
 import ShopSales from "./pages/shops/components/ShopSales";
+import ServiceCategories from "./pages/services/ServiceCategories";
 
 function App() {
   return (
@@ -86,6 +87,10 @@ function App() {
             <Route
               path="/shop-daily-reports"
               element={<ShopDailyReportsPage />}
+            />
+            <Route
+              path="/services/categories"
+              element={<ServiceCategories />}
             />
           </Route>
         </Route>
