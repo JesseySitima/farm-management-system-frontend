@@ -33,6 +33,7 @@ import {
   ClipboardCheck,
   Syringe,
   Store,
+  DollarSign,
   ShoppingCart,
   User as UserIcon,
 } from "lucide-react";
@@ -67,6 +68,7 @@ const iconMap = {
   "arrow-left-right": ArrowLeftRight,
   syringe: Syringe,
   store: Store,
+  dollarSign:DollarSign,
   shoppingCart: ShoppingCart,
 };
 

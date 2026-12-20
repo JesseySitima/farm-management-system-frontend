@@ -28,6 +28,8 @@ import SalesPersonStock from "./pages/sales-person/SalesPersonStock";
 import NewSale from "./pages/sales-person/NewSale";
 import SalesHistory from "./pages/sales-person/SalesHistory";
 import EmployeeCashAdvancesPage from "./pages/employees/EmployeeCashAdvancesPage";
+import MySalesReports from "./pages/sales-person/MySalesReports";
+
 
 function App() {
   return (
@@ -77,6 +79,7 @@ function App() {
             <Route path="/shop-stock" element={<SalesPersonStock />} />
             <Route path="/sales/new" element={<NewSale />} />
             <Route path="/sales" element={<SalesHistory />} />
+            <Route path="/my-sales-reports" element={<MySalesReports />} />
           </Route>
         </Route>
 
