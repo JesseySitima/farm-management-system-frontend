@@ -99,7 +99,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Daily Shop Reports",
       path: "/shop-daily-reports",
-      icon: "clipboard-list",
+      icon: "clipboard-check",
       section: "Shop Management",
     },
 
