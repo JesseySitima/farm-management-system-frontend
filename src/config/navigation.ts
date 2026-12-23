@@ -229,7 +229,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "New Sale",
       path: "/sales/new",
-      icon: "shopping-cart",
+      icon: "shoppingCart",
       section: "Sales",
     },
     {
@@ -242,7 +242,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Daily Shop Report",
       path: "/my-sales-reports",
       icon: "clipboard-check",
-      section: "Sales",
+      section: "Shop Management",
     },
 
     {
@@ -251,12 +251,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "package",
       section: "Shop Management",
     },
-    {
-      label: "Customers",
-      path: "/customers",
-      icon: "users",
-      section: "Shop Management",
-    },
+   
   ],
 
   // ==========================================

@@ -4,7 +4,6 @@ import {
   FilePlus2,
   RefreshCw,
   Search,
-  AlertCircle,
   Eye,
   ClipboardList,
   CheckCircle2,
@@ -21,6 +20,7 @@ import CreateDailyShopReportModal from "./components/CreateDailyShopReportModal"
 import ViewDailyShopReportModal from "./components/ViewDailyShopReportModal";
 
 import TableActions from "../../components/TableActions";
+import NoShopAssigned from "../../components/NoShopAssigned";
 
 const getTodayDate = () => {
   return new Intl.DateTimeFormat("en-CA", {
@@ -54,7 +54,8 @@ const MySalesReports = () => {
   const {
     shop,
     loading: shopLoading,
-    error: shopError,
+    errorCode,
+    fetchStockData,
   } = useSalesPersonStock();
 
   const {
@@ -69,9 +70,7 @@ const MySalesReports = () => {
 
   const [hasLoaded, setHasLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-
   const [searchTerm, setSearchTerm] = useState("");
-
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const [selectedReport, setSelectedReport] =
@@ -95,14 +94,14 @@ const MySalesReports = () => {
   }, [shop?.id, fetchReports]);
 
   useEffect(() => {
-    if (!shopLoading && shop?.id) {
+    if (shopLoading) return;
+
+    if (shop?.id) {
+      setHasLoaded(false);
       loadReports();
-    } else if (!shopLoading) {
-      setHasLoaded(true);
     }
   }, [shopLoading, shop?.id, loadReports]);
 
-  // Find today's submitted report.
   const todayReport = useMemo(
     () =>
       reports.find(
@@ -113,7 +112,6 @@ const MySalesReports = () => {
     [reports, today],
   );
 
-  // Search report history.
   const filteredReports = useMemo(() => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -143,14 +141,12 @@ const MySalesReports = () => {
     setShowViewModal(true);
   };
 
-  // Generate an unsaved preview before opening the report form.
   const handleCreate = async () => {
     if (!shop?.id) {
       toast.error("No shop has been assigned to your account.");
       return;
     }
 
-    // A report already submitted for today can only be viewed.
     if (todayReport) {
       handleView(todayReport);
       return;
@@ -158,9 +154,7 @@ const MySalesReports = () => {
 
     try {
       clearPreview();
-
       await generatePreview(shop.id, today);
-
       setShowCreateModal(true);
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -170,7 +164,11 @@ const MySalesReports = () => {
   const handleRefresh = async () => {
     try {
       setRefreshing(true);
-      await loadReports();
+      await fetchStockData();
+
+      if (shop?.id) {
+        await loadReports();
+      }
     } finally {
       setRefreshing(false);
     }
@@ -179,11 +177,9 @@ const MySalesReports = () => {
   const handleCreateSuccess = async () => {
     setShowCreateModal(false);
     clearPreview();
-
     await loadReports();
   };
 
-  // Closing the form discards its locally entered data.
   const handleCloseCreate = () => {
     setShowCreateModal(false);
     clearPreview();
@@ -192,6 +188,12 @@ const MySalesReports = () => {
   const handleCloseView = () => {
     setShowViewModal(false);
     setSelectedReport(null);
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("user");
+    window.location.href = "/login";
   };
 
   if (shopLoading) {
@@ -205,18 +207,13 @@ const MySalesReports = () => {
     );
   }
 
-  if (shopError || !shop) {
+  // Reuse the shared shop access component.
+  if (!shop || errorCode) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-900/20">
-        <AlertCircle
-          className="mx-auto mb-3 text-red-500"
-          size={28}
-        />
-
-        <p className="font-medium text-red-700 dark:text-red-400">
-          {shopError || "No shop has been assigned to your account."}
-        </p>
-      </div>
+      <NoShopAssigned
+        onRetry={fetchStockData}
+        onLogout={handleLogout}
+      />
     );
   }
 
@@ -301,7 +298,6 @@ const MySalesReports = () => {
 
       {/* Reports Table */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        {/* Search and Refresh */}
         <div className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-semibold text-gray-900 dark:text-white">
@@ -344,7 +340,6 @@ const MySalesReports = () => {
           </div>
         </div>
 
-        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-900/50 dark:text-gray-400">
@@ -432,7 +427,6 @@ const MySalesReports = () => {
           </table>
         </div>
 
-        {/* Table Footer */}
         {!loading && hasLoaded && (
           <div className="border-t border-gray-200 px-6 py-3 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
             Showing {filteredReports.length} of {reports.length} reports

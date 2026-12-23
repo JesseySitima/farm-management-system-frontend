@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { useSales } from "../../hooks/useSales";
 import { useSalesPersonStock } from "../../hooks/useSalesPersonStock";
+import NoShopAssigned from "../../components/NoShopAssigned";
 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("en-MW", {
@@ -30,17 +32,44 @@ const formatDate = (date: string) =>
   });
 
 function SalesHistory() {
-  const { sales, loading, error, fetchSales } = useSales();
-  const { shop, loading: shopLoading } = useSalesPersonStock();
+  const {
+    sales,
+    loading,
+    error,
+    fetchSales,
+  } = useSales();
+
+  const {
+    shop,
+    loading: shopLoading,
+    errorCode,
+    fetchStockData,
+  } = useSalesPersonStock();
 
   const [search, setSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
   const [selectedSaleId, setSelectedSaleId] = useState<string | null>(null);
 
+  // Fetch sales only after confirming that the user has an assigned shop.
   useEffect(() => {
+    if (!shop || shopLoading) return;
+
     fetchSales().catch(() => undefined);
-  }, [fetchSales]);
+  }, [shop?.id, shopLoading, fetchSales]);
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("user");
+    window.location.href = "/login";
+  };
+
+  const handleRefresh = async () => {
+    await Promise.all([
+      fetchStockData(),
+      fetchSales(),
+    ]);
+  };
 
   const shopSales = useMemo(
     () => sales.filter((sale) => sale.shop_id === shop?.id),
@@ -61,13 +90,16 @@ function SalesHistory() {
           .includes(searchTerm),
       );
 
-      const matchesSearch = !searchTerm || matchesSaleCode || matchesProduct;
+      const matchesSearch =
+        !searchTerm || matchesSaleCode || matchesProduct;
 
       const matchesPayment =
-        paymentFilter === "all" || sale.payment_method === paymentFilter;
+        paymentFilter === "all" ||
+        sale.payment_method === paymentFilter;
 
       const matchesDate =
-        !dateFilter || String(sale.sale_date ?? "").slice(0, 10) === dateFilter;
+        !dateFilter ||
+        String(sale.sale_date ?? "").slice(0, 10) === dateFilter;
 
       return matchesSearch && matchesPayment && matchesDate;
     });
@@ -84,11 +116,17 @@ function SalesHistory() {
 
   const todaySales = shopSales
     .filter((sale) => sale.sale_date.slice(0, 10) === today)
-    .reduce((total, sale) => total + Number(sale.total_amount || 0), 0);
+    .reduce(
+      (total, sale) => total + Number(sale.total_amount || 0),
+      0,
+    );
 
-  const selectedSale = shopSales.find((sale) => sale.id === selectedSaleId);
+  const selectedSale = shopSales.find(
+    (sale) => sale.id === selectedSaleId,
+  );
 
-  if (shopLoading || loading) {
+  // Wait for the shop assignment check to finish.
+  if (shopLoading) {
     return (
       <div className="flex min-h-64 items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
@@ -96,22 +134,27 @@ function SalesHistory() {
     );
   }
 
-  if (!shop) {
+  // Reuse the existing shared component.
+  if (!shop || errorCode) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-700 dark:bg-gray-800">
-        <Receipt className="mx-auto mb-3 h-10 w-10 text-gray-400" />
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-          No shop assigned
-        </h2>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          You need to be assigned to a shop before viewing sales history.
-        </p>
+      <NoShopAssigned
+        onRetry={fetchStockData}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-64 items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -123,11 +166,13 @@ function SalesHistory() {
         </div>
 
         <button
-          onClick={() => fetchSales()}
+          onClick={handleRefresh}
           disabled={loading}
           className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw
+            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+          />
           Refresh
         </button>
       </div>
@@ -138,6 +183,7 @@ function SalesHistory() {
         </div>
       )}
 
+      {/* Summary cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
           <div className="flex items-center justify-between">
@@ -176,6 +222,7 @@ function SalesHistory() {
         </div>
       </div>
 
+      {/* Filters */}
       <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="relative">
@@ -212,6 +259,7 @@ function SalesHistory() {
         </div>
       </div>
 
+      {/* Transactions */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
         <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
           <h2 className="font-semibold text-gray-900 dark:text-white">
@@ -246,6 +294,7 @@ function SalesHistory() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {filteredSales.map((sale) => (
                   <tr
@@ -255,23 +304,29 @@ function SalesHistory() {
                     <td className="whitespace-nowrap px-5 py-4 font-medium text-gray-900 dark:text-white">
                       {sale.sale_code}
                     </td>
+
                     <td className="whitespace-nowrap px-5 py-4 text-gray-600 dark:text-gray-300">
                       {formatDate(sale.sale_date)}
                     </td>
+
                     <td className="whitespace-nowrap px-5 py-4 text-gray-600 dark:text-gray-300">
                       {sale.seller
                         ? `${sale.seller.first_name} ${sale.seller.last_name}`
                         : "—"}
                     </td>
+
                     <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
                       {sale.items?.length ?? 0}
                     </td>
+
                     <td className="whitespace-nowrap px-5 py-4 capitalize text-gray-600 dark:text-gray-300">
                       {sale.payment_method.replace("_", " ")}
                     </td>
+
                     <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-gray-900 dark:text-white">
                       {formatCurrency(Number(sale.total_amount))}
                     </td>
+
                     <td className="px-5 py-4 text-right">
                       <button
                         onClick={() => setSelectedSaleId(sale.id)}
@@ -289,6 +344,7 @@ function SalesHistory() {
         )}
       </div>
 
+      {/* Sale details modal */}
       {selectedSale && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl dark:bg-gray-800">
@@ -301,6 +357,7 @@ function SalesHistory() {
                   {selectedSale.sale_code}
                 </p>
               </div>
+
               <button
                 onClick={() => setSelectedSaleId(null)}
                 className="rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
@@ -317,6 +374,7 @@ function SalesHistory() {
                     {formatDate(selectedSale.sale_date)}
                   </p>
                 </div>
+
                 <div>
                   <p className="text-gray-500 dark:text-gray-400">Sold By</p>
                   <p className="mt-1 font-medium text-gray-900 dark:text-white">
@@ -325,12 +383,14 @@ function SalesHistory() {
                       : "—"}
                   </p>
                 </div>
+
                 <div>
                   <p className="text-gray-500 dark:text-gray-400">Payment</p>
                   <p className="mt-1 font-medium capitalize text-gray-900 dark:text-white">
                     {selectedSale.payment_method.replace("_", " ")}
                   </p>
                 </div>
+
                 <div>
                   <p className="text-gray-500 dark:text-gray-400">Shop</p>
                   <p className="mt-1 font-medium text-gray-900 dark:text-white">
@@ -349,18 +409,22 @@ function SalesHistory() {
                       <th className="px-3 py-3 text-right">Subtotal</th>
                     </tr>
                   </thead>
+
                   <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                     {selectedSale.items?.map((item) => (
                       <tr key={item.id}>
                         <td className="px-3 py-3 text-gray-900 dark:text-white">
                           {item.product?.name ?? "Product"}
                         </td>
+
                         <td className="px-3 py-3 text-right text-gray-600 dark:text-gray-300">
                           {item.quantity}
                         </td>
+
                         <td className="px-3 py-3 text-right text-gray-600 dark:text-gray-300">
                           {formatCurrency(Number(item.unit_price))}
                         </td>
+
                         <td className="px-3 py-3 text-right font-medium text-gray-900 dark:text-white">
                           {formatCurrency(Number(item.subtotal))}
                         </td>
@@ -373,14 +437,18 @@ function SalesHistory() {
               <div className="ml-auto max-w-xs space-y-2 text-sm">
                 <div className="flex justify-between text-gray-600 dark:text-gray-300">
                   <span>Subtotal</span>
-                  <span>{formatCurrency(Number(selectedSale.subtotal))}</span>
+                  <span>
+                    {formatCurrency(Number(selectedSale.subtotal))}
+                  </span>
                 </div>
+
                 <div className="flex justify-between text-gray-600 dark:text-gray-300">
                   <span>Discount</span>
                   <span>
                     {formatCurrency(Number(selectedSale.discount_amount))}
                   </span>
                 </div>
+
                 <div className="flex justify-between border-t border-gray-200 pt-3 font-bold text-gray-900 dark:border-gray-700 dark:text-white">
                   <span>Total</span>
                   <span>
