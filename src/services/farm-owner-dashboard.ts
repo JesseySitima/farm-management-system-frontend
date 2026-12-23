@@ -113,11 +113,36 @@ export interface InventorySummary {
 // COLLECTIONS
 // ==============================
 
+export interface ProductCollectionChartProduct {
+  product_id: string
+  product_name: string
+  product_code: string | null
+  unit_of_measure: string
+  data_key: string
+  today_quantity: number
+  weekly_quantity: number
+}
+
+export interface DailyCollectionChartRow {
+  date: string
+  day: string
+  [key: string]: string | number
+}
+
 export interface CollectionSummary {
   total_collections: number
   total_quantity: number
   rejected_quantity: number
   accepted_quantity: number
+
+  // Today's collection figures
+  today_collections: number
+  today_accepted_quantity: number
+  today_by_product: ProductCollectionChartProduct[]
+
+  // Weekly collection chart data
+  daily_collections: DailyCollectionChartRow[]
+  collection_products: ProductCollectionChartProduct[]
 }
 
 // ==============================
@@ -136,6 +161,36 @@ export interface TransferSummary {
 // SALES
 // ==============================
 
+export interface ShopSalesSummary {
+  shop_id: string
+  shop_name: string
+  location: string | null
+  is_active: boolean
+  total_sales: number
+  total_revenue: number
+  today_sales: number
+  today_revenue: number
+  monthly_sales: number
+  monthly_revenue: number
+}
+
+export interface WeeklyShopSeries {
+  shop_id: string
+  shop_name: string
+  data_key: string
+}
+
+export interface DailyShopSalesRow {
+  date: string
+  day: string
+  [key: string]: string | number
+}
+
+export interface WeeklyShopSales {
+  shops: WeeklyShopSeries[]
+  daily_sales: DailyShopSalesRow[]
+}
+
 export interface SalesSummary {
   total_sales: number
   today_sales: number
@@ -143,6 +198,10 @@ export interface SalesSummary {
   today_revenue: number
   monthly_revenue: number
   total_revenue: number
+  sales_by_shop: ShopSalesSummary[]
+
+  // Weekly sales comparison by shop
+  weekly_sales_by_shop: WeeklyShopSales
 }
 
 // ==============================

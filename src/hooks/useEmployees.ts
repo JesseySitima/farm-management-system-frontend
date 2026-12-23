@@ -16,6 +16,7 @@ import type {
   Employee,
   EmployeeStatusFilter,
   CreateEmployeeData,
+  CreateEmployeeResponse,
   UpdateEmployeeData,
   EmployeeFarmAssignment,
   EmployeeShopAssignment,
@@ -62,12 +63,12 @@ export const useEmployees = (
   // CREATE EMPLOYEE
   const addEmployee = async (
     employeeData: CreateEmployeeData
-  ): Promise<Employee> => {
-    const employee = await createEmployee(employeeData);
+  ): Promise<CreateEmployeeResponse> => {
+    const response = await createEmployee(employeeData);
 
     await fetchEmployees();
 
-    return employee;
+    return response;
   };
 
   // UPDATE EMPLOYEE

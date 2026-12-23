@@ -1,40 +1,24 @@
 
 import {
-  Beef,
-  Wallet,
-  TrendingUp,
-  TrendingDown,
-  HeartPulse,
-  Users,
-  Sprout,
-  Activity,
-  CalendarDays,
-  Package,
-  Clock,
-  CheckCircle2,
   AlertCircle,
-  MapPin,
-  Ruler,
+  CalendarDays,
+  CheckCircle2,
+  Package,
   RefreshCw,
-  ArrowLeftRight,
   ShoppingBag,
-  Syringe,
+ 
+  TrendingUp,
 } from 'lucide-react'
-
-import type { LucideIcon } from 'lucide-react'
 
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   Legend,
-  PieChart,
-  Pie,
-  Cell,
 } from 'recharts'
 
 import { useFarmOwnerDashboard } from '../../hooks/useFarmOwnerDashboard'
@@ -43,58 +27,65 @@ import { useFarmOwnerDashboard } from '../../hooks/useFarmOwnerDashboard'
 // HELPERS
 // ==============================
 
-const formatCurrency = (value: number) =>
-  `MK ${value.toLocaleString('en-US', {
+const formatCurrency = (value: number | null | undefined) =>
+  `MK ${Number(value ?? 0).toLocaleString('en-US', {
     maximumFractionDigits: 2,
   })}`
 
-const formatNumber = (value: number) =>
-  value.toLocaleString('en-US')
-
-const formatDate = (date: string) => {
-  const parsedDate = new Date(date)
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return date
-  }
-
-  return parsedDate.toLocaleString('en-MW', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+const formatNumber = (value: number | null | undefined) =>
+  Number(value ?? 0).toLocaleString('en-US', {
+    maximumFractionDigits: 2,
   })
+
+const chartAxisFormatter = (value: number) => {
+  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`
+  if (value >= 1000) return `${(value / 1000).toFixed(0)}K`
+  return `${value}`
 }
 
-const getActivityVisual = (
-  type: string
-): { icon: LucideIcon; color: string } => {
-  const visuals: Record<string, { icon: LucideIcon; color: string }> = {
-    sale: {
-      icon: ShoppingBag,
-      color: 'text-green-600 bg-green-50 dark:bg-green-900/30 dark:text-green-400',
-    },
-    collection: {
-      icon: Package,
-      color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400',
-    },
-    transfer: {
-      icon: ArrowLeftRight,
-      color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/30 dark:text-purple-400',
-    },
-    stock_receipt: {
-      icon: Package,
-      color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400',
-    },
-    vaccination: {
-      icon: Syringe,
-      color: 'text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-400',
-    },
-  }
-
-  return visuals[type] || {
-    icon: Activity,
-    color: 'text-gray-600 bg-gray-100 dark:bg-gray-800 dark:text-gray-400',
-  }
+const tooltipStyle = {
+  backgroundColor: '#ffffff',
+  border: '1px solid #e5e7eb',
+  borderRadius: '10px',
+  fontSize: '12px',
 }
+
+const chartColors = [
+  '#16a34a',
+  '#2563eb',
+  '#d97706',
+  '#9333ea',
+  '#0891b2',
+  '#e11d48',
+  '#65a30d',
+  '#db2777',
+  '#0d9488',
+  '#7c3aed',
+]
+
+const cardClass =
+  'rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-5'
+
+// ==============================
+// EMPTY STATE
+// ==============================
+
+const EmptyState = ({
+  message,
+}: {
+  message: string
+}) => (
+  <div className="flex min-h-[180px] flex-col items-center justify-center text-center">
+    <Package
+      size={28}
+      className="mb-3 text-gray-300 dark:text-gray-600"
+    />
+
+    <p className="text-sm text-gray-500 dark:text-gray-400">
+      {message}
+    </p>
+  </div>
+)
 
 // ==============================
 // COMPONENT
@@ -105,22 +96,23 @@ function FarmOwnerDashboard() {
 
   const {
     dashboard,
-    farmStats,
     loading,
     error,
     refreshDashboard,
   } = useFarmOwnerDashboard()
 
-  const currentYear = new Date().getFullYear()
-
   // ==============================
-  // LOADING STATE
+  // LOADING
   // ==============================
 
   if (loading && !dashboard) {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
-        <RefreshCw className="animate-spin text-green-600" size={32} />
+        <RefreshCw
+          className="animate-spin text-green-600"
+          size={32}
+        />
+
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Loading your farm dashboard...
         </p>
@@ -129,31 +121,34 @@ function FarmOwnerDashboard() {
   }
 
   // ==============================
-  // ERROR STATE
+  // ERROR
   // ==============================
 
   if (error && !dashboard) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
-        <AlertCircle size={40} className="text-red-500 mb-3" />
+      <div className="flex min-h-[400px] flex-col items-center justify-center px-4 text-center">
+
+        <AlertCircle
+          size={40}
+          className="mb-3 text-red-500"
+        />
 
         <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           Unable to load dashboard
         </h2>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 max-w-md">
+        <p className="mt-2 max-w-md text-sm text-gray-500 dark:text-gray-400">
           {error}
         </p>
 
         <button
           onClick={refreshDashboard}
-          className="mt-5 inline-flex items-center gap-2 rounded-lg
-            bg-green-600 px-4 py-2 text-sm font-medium text-white
-            hover:bg-green-700 transition"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700"
         >
           <RefreshCw size={16} />
           Try Again
         </button>
+
       </div>
     )
   }
@@ -161,893 +156,657 @@ function FarmOwnerDashboard() {
   if (!dashboard) return null
 
   // ==============================
-  // DASHBOARD DATA
+  // DATA
   // ==============================
 
   const {
-    overview,
-    financial_performance,
-    financial_summary,
-    livestock_distribution,
-    animal_health,
-    workforce,
     inventory,
     collections,
-    transfers,
-    recent_activities,
-    data_availability,
+    sales,
   } = dashboard
 
-  const livestockColors = [
-    '#16a34a',
-    '#2563eb',
-    '#d97706',
-    '#9333ea',
-    '#0891b2',
-    '#e11d48',
-    '#65a30d',
-  ]
+  const todayProducts = collections.today_by_product || []
 
-  const livestockChartData = livestock_distribution.map(
-    (item, index) => ({
-      name: item.species,
-      value: item.quantity,
-      color: livestockColors[index % livestockColors.length],
-    })
+  const collectionProducts = collections.collection_products || []
+
+  const dailyCollections = collections.daily_collections || []
+
+  const weeklyShopData = sales.weekly_sales_by_shop || {
+    shops: [],
+    daily_sales: [],
+  }
+
+  const shopSeries = weeklyShopData.shops || []
+
+  const dailyShopSales = weeklyShopData.daily_sales || []
+
+  const lowStockItems = inventory.low_stock_items || []
+
+  const hasShopSales = dailyShopSales.some((day) =>
+    shopSeries.some(
+      (shop) => Number(day[shop.data_key] ?? 0) > 0
+    )
   )
 
-  const hasLivestock = livestockChartData.some((item) => item.value > 0)
-
-  const hasExpenseData = financial_performance.some(
-    (item) => item.expenses !== null
+  const hasCollectionData = dailyCollections.some((day) =>
+    collectionProducts.some(
+      (product) => Number(day[product.data_key] ?? 0) > 0
+    )
   )
-
-  const statistics = [
-    {
-      title: 'Total Livestock',
-      value: formatNumber(overview.total_livestock),
-      description: `${formatNumber(overview.individual_animals)} individual animals · ${formatNumber(overview.flock_animals)} flock animals`,
-      icon: Beef,
-      color: 'text-green-700 dark:text-green-400',
-      background: 'bg-green-50 dark:bg-green-900/30',
-    },
-    {
-      title: 'Farm Income',
-      value: formatCurrency(financial_summary.total_revenue),
-      description: 'Total completed shop sales revenue',
-      icon: TrendingUp,
-      color: 'text-blue-700 dark:text-blue-400',
-      background: 'bg-blue-50 dark:bg-blue-900/30',
-    },
-    {
-      title: 'Farm Expenses',
-      value: data_availability.financial_expenses
-        ? formatCurrency(financial_summary.expenses ?? 0)
-        : 'Not tracked',
-      description: `Inventory purchases: ${formatCurrency(financial_summary.total_inventory_purchases)}`,
-      icon: TrendingDown,
-      color: 'text-amber-700 dark:text-amber-400',
-      background: 'bg-amber-50 dark:bg-amber-900/30',
-    },
-    {
-      title: 'Farm Balance',
-      value: financial_summary.farm_balance !== null
-        ? formatCurrency(financial_summary.farm_balance)
-        : 'Not available',
-      description: 'Requires complete farm expense tracking',
-      icon: Wallet,
-      color: 'text-purple-700 dark:text-purple-400',
-      background: 'bg-purple-50 dark:bg-purple-900/30',
-    },
-  ]
 
   // ==============================
   // RENDER
   // ==============================
 
   return (
-    <div className="space-y-7">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5 pb-8 sm:space-y-6">
 
-      {/* DATA NOTICE */}
+      {/* HEADER */}
 
-      <div className="flex items-start gap-3 rounded-xl border
-        border-blue-200 bg-blue-50 dark:bg-blue-900/20
-        dark:border-blue-800 p-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-        <Activity size={20} className="text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
-
-        <div className="flex-1">
-          <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">
-            Live Farm Overview
+        <div>
+          <p className="mb-1 text-sm font-medium text-green-600 dark:text-green-400">
+            Farm Overview
           </p>
 
-          <p className="text-xs text-blue-700 dark:text-blue-400 mt-1">
-            Dashboard information is retrieved from your farm management system.
-            Some financial and operational indicators are not yet available.
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl">
+            Welcome back, {user.first_name || 'Farm Owner'}
+          </h1>
+
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Here's what's happening on your farms today.
           </p>
         </div>
 
         <button
           onClick={refreshDashboard}
           disabled={loading}
-          title="Refresh dashboard"
-          className="shrink-0 rounded-lg p-2 text-blue-700
-            hover:bg-blue-100 dark:text-blue-300
-            dark:hover:bg-blue-900/50 disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto"
         >
-          <RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
+          <RefreshCw
+            size={16}
+            className={loading ? 'animate-spin' : ''}
+          />
+
+          Refresh
         </button>
-      </div>
-
-      {/* WELCOME */}
-
-      <div className="flex flex-col sm:flex-row sm:items-center
-        sm:justify-between gap-3">
-
-        <div>
-          <p className="text-sm font-medium text-green-700 dark:text-green-400 mb-2">
-            Farm Owner Overview
-          </p>
-
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Welcome back, {user.first_name || 'Farm Owner'}
-          </h1>
-
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            Here's how your farm operations are performing.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-sm text-gray-500
-          dark:text-gray-400 bg-white dark:bg-gray-900 border
-          border-gray-200 dark:border-gray-800 rounded-lg px-3 py-2 w-fit">
-
-          <CalendarDays size={17} />
-          <span>{currentYear} Overview</span>
-        </div>
-      </div>
-
-      {/* STATISTICS */}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-
-        {statistics.map((stat) => {
-          const Icon = stat.icon
-
-          return (
-            <div
-              key={stat.title}
-              className="bg-white dark:bg-gray-900 rounded-xl
-                border border-gray-200 dark:border-gray-800 p-5"
-            >
-              <div className="flex items-center justify-between">
-
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {stat.title}
-                </p>
-
-                <div className={`${stat.background} ${stat.color} p-2 rounded-lg`}>
-                  <Icon size={20} />
-                </div>
-              </div>
-
-              <h2 className="text-2xl font-bold text-gray-900
-                dark:text-gray-100 mt-4 break-words">
-                {stat.value}
-              </h2>
-
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                {stat.description}
-              </p>
-            </div>
-          )
-        })}
 
       </div>
 
-      {/* FINANCIAL PERFORMANCE */}
-
-      <div className="bg-white dark:bg-gray-900 rounded-xl border
-        border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-
-        <div className="mb-6">
-          <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-            Financial Performance
-          </h2>
-
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Monthly completed shop sales revenue for {currentYear}
-          </p>
-        </div>
-
-        <div className="h-[320px] w-full">
-
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={financial_performance}>
-
-              <defs>
-                <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#16a34a" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
-                </linearGradient>
-
-                <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ef4444" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="#9ca3af"
-                opacity={0.2}
-              />
-
-              <XAxis
-                dataKey="month"
-                stroke="#9ca3af"
-                fontSize={12}
-              />
-
-              <YAxis
-                stroke="#9ca3af"
-                fontSize={11}
-                tickFormatter={(value) =>
-                  value >= 1000000
-                    ? `${(value / 1000000).toFixed(1)}M`
-                    : value >= 1000
-                      ? `${(value / 1000).toFixed(0)}K`
-                      : `${value}`
-                }
-              />
-
-              <Tooltip
-                formatter={(value) => [
-                  formatCurrency(Number(value ?? 0)),
-                ]}
-                contentStyle={{
-                  backgroundColor: 'var(--tooltip-bg, #ffffff)',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '10px',
-                  color: '#111827',
-                }}
-              />
-
-              <Legend />
-
-              <Area
-                type="monotone"
-                dataKey="income"
-                name="Income"
-                stroke="#16a34a"
-                strokeWidth={2}
-                fill="url(#incomeGradient)"
-              />
-
-              {hasExpenseData && (
-                <Area
-                  type="monotone"
-                  dataKey="expenses"
-                  name="Expenses"
-                  stroke="#ef4444"
-                  strokeWidth={2}
-                  fill="url(#expenseGradient)"
-                />
-              )}
-
-            </AreaChart>
-          </ResponsiveContainer>
-
-        </div>
-
-        {!data_availability.financial_expenses && (
-          <p className="text-xs text-amber-600 dark:text-amber-400 mt-3">
-            Expense reporting is not yet available. The chart currently shows income only.
-          </p>
-        )}
-      </div>
-
-      {/* LIVESTOCK, HEALTH AND WORKFORCE */}
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-
-        {/* LIVESTOCK DISTRIBUTION */}
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-
-          <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-            Livestock Distribution
-          </h2>
-
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Animals registered by species
-          </p>
-
-          <div className="h-[230px] mt-3">
-
-            {hasLivestock ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-
-                  <Pie
-                    data={livestockChartData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={58}
-                    outerRadius={88}
-                    paddingAngle={4}
-                  >
-                    {livestockChartData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-
-                  <Tooltip
-                    formatter={(value) => formatNumber(Number(value))}
-                  />
-
-                </PieChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-full items-center justify-center text-sm text-gray-400">
-                No livestock registered yet.
-              </div>
-            )}
-
-          </div>
-
-          <div className="space-y-3 mt-2">
-
-            {livestockChartData.map((item) => (
-              <div key={item.name} className="flex items-center justify-between">
-
-                <div className="flex items-center gap-2">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: item.color }}
-                  />
-
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    {item.name}
-                  </span>
-                </div>
-
-                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  {formatNumber(item.value)}
-                </span>
-
-              </div>
-            ))}
-
-          </div>
-        </div>
-
-        {/* ANIMAL HEALTH */}
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-
-          <div className="flex items-center justify-between">
-
-            <div>
-              <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-                Animal Health
-              </h2>
-
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Vaccination overview
-              </p>
-            </div>
-
-            <HeartPulse className="text-red-500" size={22} />
-          </div>
-
-          <div className="mt-8 text-center">
-
-            <p className="text-4xl font-bold text-gray-900 dark:text-gray-100">
-              {formatNumber(animal_health.animals_vaccinated)}
-            </p>
-
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Animals vaccinated
-            </p>
-          </div>
-
-          <div className="space-y-4 mt-8">
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Vaccination records
-              </span>
-
-              <span className="font-semibold text-gray-900 dark:text-gray-100">
-                {formatNumber(animal_health.vaccination_records)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Animals vaccinated this year
-              </span>
-
-              <span className="font-semibold text-green-600">
-                {formatNumber(animal_health.animals_vaccinated_this_year)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Vaccinations this year
-              </span>
-
-              <span className="font-semibold text-gray-900 dark:text-gray-100">
-                {formatNumber(animal_health.vaccination_records_this_year)}
-              </span>
-            </div>
-
-          </div>
-
-          {!data_availability.animal_health_status && (
-            <div className="mt-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3">
-              <p className="text-xs text-amber-700 dark:text-amber-400">
-                Health classifications such as healthy, observation and treatment
-                are not yet tracked.
-              </p>
-            </div>
-          )}
-
-        </div>
-
-        {/* FARM WORKFORCE */}
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-
-          <div className="flex items-center justify-between">
-
-            <div>
-              <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-                Farm Workforce
-              </h2>
-
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Registered system users
-              </p>
-            </div>
-
-            <Users className="text-blue-600 dark:text-blue-400" size={22} />
-          </div>
-
-          <div className="mt-7">
-
-            <p className="text-4xl font-bold text-gray-900 dark:text-gray-100">
-              {formatNumber(workforce.total_users)}
-            </p>
-
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Total registered users
-            </p>
-
-          </div>
-
-          <div className="space-y-4 mt-7">
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Active users
-              </span>
-
-              <span className="font-semibold text-green-600">
-                {formatNumber(workforce.active_users)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Inactive users
-              </span>
-
-              <span className="font-semibold text-gray-900 dark:text-gray-100">
-                {formatNumber(workforce.inactive_users)}
-              </span>
-            </div>
-
-          </div>
-
-          <div className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800">
-
-            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
-              USERS BY ROLE
-            </p>
-
-            <div className="space-y-2">
-
-              {Object.entries(workforce.by_role).map(([role, count]) => (
-                <div key={role} className="flex items-center justify-between">
-
-                  <span className="text-xs text-gray-600 dark:text-gray-400">
-                    {role}
-                  </span>
-
-                  <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                    {formatNumber(count)}
-                  </span>
-
-                </div>
-              ))}
-
-            </div>
-
-            {!data_availability.workforce_leave && (
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-4">
-                Leave and task information is not yet available.
-              </p>
-            )}
-
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* RECENT ACTIVITIES AND FARM SUMMARY */}
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-
-        {/* RECENT ACTIVITIES */}
-
-        <div className="xl:col-span-2 bg-white dark:bg-gray-900
-          rounded-xl border border-gray-200 dark:border-gray-800
-          p-5 sm:p-6">
-
-          <div className="flex items-center justify-between mb-6">
-
-            <div>
-              <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-                Recent Farm Activities
-              </h2>
-
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Latest updates across your operations
-              </p>
-            </div>
-
-            <Activity size={21} className="text-gray-400" />
-          </div>
-
-          <div className="space-y-5">
-
-            {recent_activities.length > 0 ? (
-              recent_activities.map((activity) => {
-                const visual = getActivityVisual(activity.type)
-                const Icon = visual.icon
-
-                return (
-                  <div key={activity.id} className="flex items-start gap-3">
-
-                    <div className={`p-2.5 rounded-lg ${visual.color}`}>
-                      <Icon size={19} />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-
-                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                        {activity.title}
-                      </p>
-
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        {activity.description}
-                      </p>
-
-                      {activity.farm_name && (
-                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                          {activity.farm_name}
-                        </p>
-                      )}
-
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 flex items-center gap-1">
-                        <Clock size={12} />
-                        {formatDate(activity.date)}
-                      </p>
-
-                    </div>
-
-                    {activity.amount !== undefined && (
-                      <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">
-                        {formatCurrency(activity.amount)}
-                      </span>
-                    )}
-
-                  </div>
-                )
-              })
-            ) : (
-              <p className="text-sm text-gray-400 text-center py-8">
-                No recent activities recorded.
-              </p>
-            )}
-
-          </div>
-
-        </div>
-
-        {/* FARM SUMMARY */}
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl
-          border border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-
-          <div className="flex items-center justify-between">
-
-            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-              Farm Summary
-            </h2>
-
-            <Sprout className="text-green-600 dark:text-green-400" size={22} />
-          </div>
-
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Your registered farms
-          </p>
-
-          <div className="mt-6 space-y-6">
-
-            {farmStats.length > 0 ? (
-              farmStats.map((item) => (
-                <div
-                  key={item.farm.id}
-                  className="border-b border-gray-100 dark:border-gray-800 pb-5 last:border-0 last:pb-0"
-                >
-
-                  <div className="flex items-start justify-between gap-2">
-
-                    <div>
-                      <p className="font-semibold text-gray-900 dark:text-gray-100">
-                        {item.farm.name}
-                      </p>
-
-                      <p className="text-xs text-gray-400 mt-1">
-                        {item.farm.farm_code}
-                      </p>
-                    </div>
-
-                    <span className={`inline-flex items-center gap-1 text-xs
-                      font-medium px-2 py-1 rounded-full
-                      ${item.farm.is_active
-                        ? 'text-green-700 bg-green-50 dark:text-green-400 dark:bg-green-900/30'
-                        : 'text-red-700 bg-red-50 dark:text-red-400 dark:bg-red-900/30'
-                      }`}>
-                      <CheckCircle2 size={12} />
-                      {item.farm.is_active ? 'Active' : 'Inactive'}
-                    </span>
-
-                  </div>
-
-                  <div className="flex items-center gap-2 text-xs
-                    text-gray-500 dark:text-gray-400 mt-4">
-                    <MapPin size={14} />
-                    {[
-                      item.farm.location,
-                      item.farm.district,
-                    ].filter(Boolean).join(', ')}
-                  </div>
-
-                  <div className="flex items-center gap-2 text-xs
-                    text-gray-500 dark:text-gray-400 mt-2">
-                    <Ruler size={14} />
-                    {item.farm.size !== null
-                      ? `${formatNumber(item.farm.size)} ${item.farm.size_unit || ''}`
-                      : 'Size not specified'}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 mt-5">
-
-                    <div className="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Total livestock
-                      </p>
-
-                      <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-1">
-                        {formatNumber(item.livestock.total_animals)}
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Flocks
-                      </p>
-
-                      <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-1">
-                        {formatNumber(item.flocks.total_flocks)}
-                      </p>
-                    </div>
-
-                  </div>
-
-                  <div className="mt-4 space-y-2">
-
-                    {Object.entries(item.livestock.by_species).map(
-                      ([species, quantity]) => (
-                        <div key={species} className="flex justify-between">
-
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {species}
-                          </span>
-
-                          <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                            {formatNumber(quantity)}
-                          </span>
-
-                        </div>
-                      )
-                    )}
-
-                  </div>
-
-                </div>
-              ))
-            ) : (
-              <p className="text-sm text-gray-400 text-center py-8">
-                No farms registered yet.
-              </p>
-            )}
-
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* ADDITIONAL OPERATIONAL SUMMARY */}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5">
-
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-            <Package size={18} />
-            <p className="text-sm">Product Collections</p>
-          </div>
-
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-4">
-            {formatNumber(collections.total_collections)}
-          </p>
-
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {formatNumber(collections.accepted_quantity)} accepted units
-          </p>
-
-        </div>
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5">
-
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-            <ArrowLeftRight size={18} />
-            <p className="text-sm">Product Transfers</p>
-          </div>
-
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-4">
-            {formatNumber(transfers.total)}
-          </p>
-
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {formatNumber(transfers.received)} received · {formatNumber(transfers.dispatched)} dispatched
-          </p>
-
-        </div>
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5">
-
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-            <ShoppingBag size={18} />
-            <p className="text-sm">Completed Sales</p>
-          </div>
-
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-4">
-            {formatNumber(dashboard.sales.total_sales)}
-          </p>
-
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {formatCurrency(dashboard.sales.total_revenue)} total revenue
-          </p>
-
-        </div>
-
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5">
-
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-            <AlertCircle size={18} />
-            <p className="text-sm">Low Stock Items</p>
-          </div>
-
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-4">
-            {formatNumber(inventory.low_stock_count)}
-          </p>
-
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Items requiring stock attention
-          </p>
-
-        </div>
-
-      </div>
-
-      {/* LOW STOCK DETAILS */}
-
-      {inventory.low_stock_items.length > 0 && (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border
-          border-gray-200 dark:border-gray-800 p-5 sm:p-6">
-
-          <div className="flex items-center gap-2 mb-5">
-            <AlertCircle className="text-amber-500" size={21} />
-
-            <div>
-              <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-                Inventory Attention Required
-              </h2>
-
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Items currently below their minimum stock levels
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-
-            {inventory.low_stock_items.map((item) => (
-              <div
-                key={`${item.inventory_item_id}-${item.farm_id}`}
-                className="flex flex-col sm:flex-row sm:items-center
-                  sm:justify-between gap-3 border-b last:border-0
-                  border-gray-100 dark:border-gray-800 pb-3 last:pb-0"
-              >
-
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    {item.item_name}
-                  </p>
-
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    {item.item_code}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-5">
-
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Current stock
-                    </p>
-
-                    <p className="text-sm font-semibold text-red-600">
-                      {formatNumber(item.current_quantity)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Minimum level
-                    </p>
-
-                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                      {formatNumber(item.minimum_stock_level)}
-                    </p>
-                  </div>
-
-                </div>
-
-              </div>
-            ))}
-
-          </div>
+      {/* REFRESH ERROR */}
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/20 dark:text-red-400">
+          <AlertCircle size={17} />
+          {error}
         </div>
       )}
+
+      {/* SUMMARY CARDS */}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+        {/* TODAY'S SALES */}
+
+        <div className={`${cardClass} relative overflow-hidden`}>
+
+          <div className="flex items-start justify-between gap-3">
+
+            <div>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                Today's Shop Sales
+              </p>
+
+              <h2 className="mt-3 break-words text-2xl font-bold text-gray-900 dark:text-gray-100 sm:text-3xl">
+                {formatCurrency(sales.today_revenue)}
+              </h2>
+
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                {formatNumber(sales.today_sales)} completed sales today
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-green-50 p-3 text-green-600 dark:bg-green-900/30 dark:text-green-400">
+              <ShoppingBag size={23} />
+            </div>
+
+          </div>
+
+          <div className="mt-5 flex items-center gap-2 border-t border-gray-100 pt-3 text-xs text-green-600 dark:border-gray-800 dark:text-green-400">
+            <TrendingUp size={14} />
+            Revenue from completed sales
+          </div>
+
+        </div>
+
+        {/* TODAY'S COLLECTIONS */}
+
+        <div className={cardClass}>
+
+          <div className="flex items-start justify-between gap-3">
+
+            <div>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                Today's Collections
+              </p>
+
+              <h2 className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100 sm:text-3xl">
+                {formatNumber(collections.today_collections)}
+              </h2>
+
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                Collection records today
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-blue-50 p-3 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+              <Package size={23} />
+            </div>
+
+          </div>
+
+          <div className="mt-5 flex items-center gap-2 border-t border-gray-100 pt-3 text-xs text-blue-600 dark:border-gray-800 dark:text-blue-400">
+            <CheckCircle2 size={14} />
+            Accepted quantities shown by product below
+          </div>
+
+        </div>
+
+        {/* LOW STOCK */}
+
+        <div className={`${cardClass} sm:col-span-2 xl:col-span-1`}>
+
+          <div className="flex items-start justify-between gap-3">
+
+            <div>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                Items Running Low
+              </p>
+
+              <h2 className="mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100 sm:text-3xl">
+                {formatNumber(inventory.low_stock_count)}
+              </h2>
+
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                Items that need restocking
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-amber-50 p-3 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+              <AlertCircle size={23} />
+            </div>
+
+          </div>
+
+          <div className="mt-5 flex items-center gap-2 border-t border-gray-100 pt-3 text-xs text-amber-600 dark:border-gray-800 dark:text-amber-400">
+            {inventory.low_stock_count > 0
+              ? 'Some items need your attention'
+              : 'Your tracked stock levels look good'}
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* TODAY'S PRODUCT COLLECTIONS */}
+
+      <section className={cardClass}>
+
+        <div className="mb-5 flex items-center justify-between gap-3">
+
+          <div>
+            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+              Products Collected Today
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              See how much of each product has been collected.
+            </p>
+          </div>
+
+          <div className="hidden rounded-lg bg-green-50 p-2.5 text-green-600 dark:bg-green-900/30 dark:text-green-400 sm:block">
+            <Package size={20} />
+          </div>
+
+        </div>
+
+        {todayProducts.length > 0 ? (
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+
+            {todayProducts.map((product) => (
+
+              <div
+                key={product.product_id}
+                className="rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/40"
+              >
+
+                <div className="flex items-start justify-between gap-2">
+
+                  <div className="min-w-0">
+
+                    <p className="truncate text-sm font-semibold text-gray-800 dark:text-gray-200">
+                      {product.product_name}
+                    </p>
+
+                    {product.product_code && (
+                      <p className="mt-1 text-xs text-gray-400">
+                        {product.product_code}
+                      </p>
+                    )}
+
+                  </div>
+
+                  <span className="shrink-0 rounded-full bg-green-100 px-2 py-1 text-[10px] font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400">
+                    Collected
+                  </span>
+
+                </div>
+
+                <div className="mt-5">
+
+                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                    {formatNumber(product.today_quantity)}
+                  </p>
+
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {product.unit_of_measure}
+                  </p>
+
+                </div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        ) : (
+          <EmptyState message="No products have been collected today yet." />
+        )}
+
+      </section>
+
+      {/* WEEKLY SHOP SALES */}
+
+      <section className={cardClass}>
+
+        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+
+          <div>
+            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+              Weekly Shop Sales
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Compare how much each shop sells every day.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-gray-400">
+            <CalendarDays size={15} />
+            Last 7 days
+          </div>
+
+        </div>
+
+        {shopSeries.length > 0 && hasShopSales ? (
+
+          <div className="h-[300px] w-full sm:h-[360px]">
+
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={dailyShopSales}
+                margin={{
+                  top: 10,
+                  right: 8,
+                  left: -15,
+                  bottom: 0,
+                }}
+                barGap={3}
+                barCategoryGap="22%"
+              >
+
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#9ca3af"
+                  opacity={0.2}
+                />
+
+                <XAxis
+                  dataKey="day"
+                  stroke="#9ca3af"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+
+                <YAxis
+                  stroke="#9ca3af"
+                  fontSize={10}
+                  tickLine={false}
+                  axisLine={false}
+                  width={55}
+                  tickFormatter={chartAxisFormatter}
+                />
+
+                <Tooltip
+                  formatter={(value) =>
+                    formatCurrency(Number(value ?? 0))
+                  }
+                  contentStyle={tooltipStyle}
+                  cursor={{ fill: '#9ca3af', opacity: 0.08 }}
+                />
+
+                <Legend
+                  wrapperStyle={{
+                    fontSize: '11px',
+                    paddingTop: '12px',
+                  }}
+                />
+
+                {shopSeries.map((shop, index) => (
+
+                  <Bar
+                    key={shop.shop_id}
+                    dataKey={shop.data_key}
+                    name={shop.shop_name}
+                    fill={chartColors[index % chartColors.length]}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={35}
+                  />
+
+                ))}
+
+              </BarChart>
+            </ResponsiveContainer>
+
+          </div>
+
+        ) : (
+          <EmptyState message="Shop sales will appear here once completed sales are recorded." />
+        )}
+
+      </section>
+
+      {/* DAILY PRODUCT COLLECTIONS */}
+
+      <section className={cardClass}>
+
+        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+
+          <div>
+            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+              Daily Product Collections
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Compare daily collection quantities for each product.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-gray-400">
+            <CalendarDays size={15} />
+            Last 7 days
+          </div>
+
+        </div>
+
+        {collectionProducts.length > 0 && hasCollectionData ? (
+
+          <div className="space-y-8">
+
+            {collectionProducts.map((product, index) => {
+
+              const color =
+                chartColors[index % chartColors.length]
+
+              return (
+
+                <div key={product.product_id}>
+
+                  {/* PRODUCT HEADING */}
+
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+
+                    <div>
+                      <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                        {product.product_name}
+                      </h3>
+
+                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                        {product.unit_of_measure}
+                      </p>
+                    </div>
+
+                    <div className="text-right">
+
+                      <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                        {formatNumber(product.weekly_quantity)}
+                      </p>
+
+                      <p className="text-[10px] text-gray-400">
+                        Total this week
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                  {/* PRODUCT BAR CHART */}
+
+                  <div className="h-[210px] w-full">
+
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={dailyCollections}
+                        margin={{
+                          top: 5,
+                          right: 8,
+                          left: -15,
+                          bottom: 0,
+                        }}
+                      >
+
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="#9ca3af"
+                          opacity={0.2}
+                        />
+
+                        <XAxis
+                          dataKey="day"
+                          stroke="#9ca3af"
+                          fontSize={10}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+
+                        <YAxis
+                          stroke="#9ca3af"
+                          fontSize={10}
+                          tickLine={false}
+                          axisLine={false}
+                          width={45}
+                          tickFormatter={chartAxisFormatter}
+                        />
+
+                        <Tooltip
+                          formatter={(value) =>
+                            `${formatNumber(Number(value ?? 0))} ${product.unit_of_measure}`
+                          }
+                          contentStyle={tooltipStyle}
+                          cursor={{ fill: '#9ca3af', opacity: 0.08 }}
+                        />
+
+                        <Bar
+                          dataKey={product.data_key}
+                          name={product.product_name}
+                          fill={color}
+                          radius={[5, 5, 0, 0]}
+                          maxBarSize={45}
+                        />
+
+                      </BarChart>
+                    </ResponsiveContainer>
+
+                  </div>
+
+                </div>
+
+              )
+            })}
+
+          </div>
+
+        ) : (
+          <EmptyState message="Product collection trends will appear here once collections are recorded." />
+        )}
+
+      </section>
+
+      {/* LOW STOCK ITEMS */}
+
+      <section className={cardClass}>
+
+        <div className="mb-5 flex items-center justify-between gap-3">
+
+          <div>
+            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+              Items Running Low
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              These items may need restocking.
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+            <AlertCircle size={20} />
+          </div>
+
+        </div>
+
+        {lowStockItems.length > 0 ? (
+
+          <div className="space-y-3">
+
+            {lowStockItems.map((item) => {
+
+              const minimum = Number(item.minimum_stock_level || 0)
+
+              const current = Number(item.current_quantity || 0)
+
+              const percentage =
+                minimum > 0
+                  ? Math.min((current / minimum) * 100, 100)
+                  : 0
+
+              return (
+
+                <div
+                  key={`${item.inventory_item_id}-${item.farm_id}`}
+                  className="rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+                >
+
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+                    <div className="min-w-0">
+
+                      <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        {item.item_name}
+                      </h3>
+
+                      <p className="mt-1 text-xs text-gray-400">
+                        {item.item_code}
+                      </p>
+
+                    </div>
+
+                    <div className="flex items-center gap-6">
+
+                      <div>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Available
+                        </p>
+
+                        <p className="mt-1 text-sm font-bold text-red-600 dark:text-red-400">
+                          {formatNumber(current)}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Minimum level
+                        </p>
+
+                        <p className="mt-1 text-sm font-semibold text-gray-800 dark:text-gray-200">
+                          {formatNumber(minimum)}
+                        </p>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  {/* STOCK LEVEL */}
+
+                  <div className="mt-4">
+
+                    <div className="mb-1.5 flex items-center justify-between text-[10px] text-gray-400">
+                      <span>Stock level</span>
+
+                      <span>
+                        {Math.round(percentage)}% of minimum
+                      </span>
+                    </div>
+
+                    <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+
+                      <div
+                        className="h-full rounded-full bg-amber-500 transition-all"
+                        style={{
+                          width: `${percentage}%`,
+                        }}
+                      />
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              )
+            })}
+
+          </div>
+
+        ) : (
+
+          <div className="flex min-h-[150px] flex-col items-center justify-center text-center">
+
+            <CheckCircle2
+              size={32}
+              className="mb-3 text-green-500"
+            />
+
+            <p className="font-medium text-gray-800 dark:text-gray-200">
+              No low-stock items
+            </p>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              There are no tracked items below their minimum stock levels.
+            </p>
+
+          </div>
+
+        )}
+
+      </section>
+
+      {/* FOOTER */}
+
 
     </div>
   )

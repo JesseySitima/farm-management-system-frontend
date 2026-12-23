@@ -93,11 +93,17 @@ export interface CreateEmployeeData {
   create_user?: boolean;
 
   // Selected system role for the new login account.
-  // Required by the backend when create_user is true.
   role_id?: string;
 }
 
-export type UpdateEmployeeData = Partial<CreateEmployeeData>;
+// ==========================================
+// UPDATE EMPLOYEE DATA
+// ==========================================
+
+export type UpdateEmployeeData = Partial<CreateEmployeeData> & {
+  // Link an existing system account or unlink it.
+  user_id?: string | null;
+};
 
 // ==========================================
 // CREATED USER ACCOUNT
@@ -230,9 +236,7 @@ export const removeEmployeeFromFarm = async (
   employeeId: string,
   farmId: string
 ): Promise<void> => {
-  await api.delete(
-    `/employees/${employeeId}/farms/${farmId}`
-  );
+  await api.delete(`/employees/${employeeId}/farms/${farmId}`);
 };
 
 // ==========================================
@@ -263,7 +267,5 @@ export const removeEmployeeFromShop = async (
   employeeId: string,
   shopId: string
 ): Promise<void> => {
-  await api.delete(
-    `/employees/${employeeId}/shops/${shopId}`
-  );
+  await api.delete(`/employees/${employeeId}/shops/${shopId}`);
 };

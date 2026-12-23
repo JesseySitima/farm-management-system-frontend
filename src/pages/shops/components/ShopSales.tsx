@@ -36,6 +36,15 @@ import {
 } from "../../../services/sales";
 
 // ==============================
+// PROPS
+// ==============================
+
+interface ShopSalesProps {
+  shopId?: string;
+  shopName?: string;
+}
+
+// ==============================
 // CONSTANTS
 // ==============================
 
@@ -146,11 +155,16 @@ const formatPaymentMethod = (method: string) => {
 // COMPONENT
 // ==============================
 
-function ShopSales() {
+function ShopSales({
+  shopId,
+  shopName,
+}: ShopSalesProps) {
   const { shops, loading: shopsLoading } = useShops();
 
   const [preset, setPreset] = useState<DatePreset>("month");
-  const [selectedShop, setSelectedShop] = useState("");
+
+  // When a shop is supplied, automatically filter to that shop.
+  const [selectedShop, setSelectedShop] = useState(shopId || "");
 
   const initialRange = getDateRange("month");
 
@@ -168,6 +182,11 @@ function ShopSales() {
     () => shops.filter((shop) => shop.is_active),
     [shops]
   );
+
+  // Keep the selected shop synchronized with the parent.
+  useEffect(() => {
+    setSelectedShop(shopId || "");
+  }, [shopId]);
 
   // ==============================
   // FETCH ANALYTICS
@@ -343,14 +362,13 @@ function ShopSales() {
       {/* HEADER */}
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
         <div>
           <p className="text-sm font-medium text-green-700 dark:text-green-400 mb-2">
             Sales & Revenue
           </p>
 
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Shop Sales
+            {shopName || "Shop Sales"}
           </h1>
 
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -369,13 +387,11 @@ function ShopSales() {
           />
           Refresh
         </button>
-
       </div>
 
       {/* FILTERS */}
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 sm:p-5">
-
         <div className="flex items-center gap-2 mb-4">
           <CalendarDays size={18} className="text-green-600" />
 
@@ -385,7 +401,6 @@ function ShopSales() {
         </div>
 
         <div className="flex flex-wrap gap-2 mb-4">
-
           {DATE_PRESETS.map((item) => (
             <button
               key={item.value}
@@ -399,11 +414,9 @@ function ShopSales() {
               {item.label}
             </button>
           ))}
-
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-
           <div>
             <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
               Start Date
@@ -436,29 +449,29 @@ function ShopSales() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
-              Shop
-            </label>
+          {!shopId && (
+            <div>
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                Shop
+              </label>
 
-            <select
-              value={selectedShop}
-              onChange={(e) => setSelectedShop(e.target.value)}
-              disabled={shopsLoading}
-              className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-800 dark:text-gray-200 outline-none focus:border-green-500"
-            >
-              <option value="">All Shops</option>
+              <select
+                value={selectedShop}
+                onChange={(e) => setSelectedShop(e.target.value)}
+                disabled={shopsLoading}
+                className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2.5 text-sm text-gray-800 dark:text-gray-200 outline-none focus:border-green-500"
+              >
+                <option value="">All Shops</option>
 
-              {activeShops.map((shop) => (
-                <option key={shop.id} value={shop.id}>
-                  {shop.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
+                {activeShops.map((shop) => (
+                  <option key={shop.id} value={shop.id}>
+                    {shop.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
-
       </div>
 
       {/* ERROR NOTICE */}
@@ -476,7 +489,6 @@ function ShopSales() {
       {/* SUMMARY CARDS */}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-
         {statistics.map((stat) => {
           const Icon = stat.icon;
 
@@ -486,7 +498,6 @@ function ShopSales() {
               className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5"
             >
               <div className="flex items-center justify-between gap-3">
-
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {stat.title}
                 </p>
@@ -494,7 +505,6 @@ function ShopSales() {
                 <div className={`${stat.background} ${stat.color} rounded-lg p-2`}>
                   <Icon size={19} />
                 </div>
-
               </div>
 
               <h2 className="mt-4 text-2xl font-bold text-gray-900 dark:text-gray-100 break-words">
@@ -507,13 +517,11 @@ function ShopSales() {
             </div>
           );
         })}
-
       </div>
 
       {/* TODAY'S REVENUE */}
 
       <div className="rounded-xl border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-900/20 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-green-100 dark:bg-green-900/50 p-3 text-green-700 dark:text-green-400">
             <Activity size={22} />
@@ -533,13 +541,11 @@ function ShopSales() {
         <p className="text-2xl font-bold text-green-800 dark:text-green-300">
           {formatCurrency(summary?.today_revenue ?? 0)}
         </p>
-
       </div>
 
       {/* REVENUE TREND */}
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 sm:p-6">
-
         <div className="mb-6">
           <h2 className="font-semibold text-gray-900 dark:text-gray-100">
             Revenue Trend
@@ -551,11 +557,9 @@ function ShopSales() {
         </div>
 
         <div className="h-[280px] sm:h-[340px] w-full">
-
           {hasRevenue ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueTrend}>
-
                 <defs>
                   <linearGradient id="salesRevenueGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#16a34a" stopOpacity={0.25} />
@@ -615,7 +619,6 @@ function ShopSales() {
                   fill="url(#salesRevenueGradient)"
                   activeDot={{ r: 5 }}
                 />
-
               </AreaChart>
             </ResponsiveContainer>
           ) : (
@@ -631,9 +634,7 @@ function ShopSales() {
               </p>
             </div>
           )}
-
         </div>
-
       </div>
 
       {/* PAYMENT AND SHOP PERFORMANCE */}
@@ -643,7 +644,6 @@ function ShopSales() {
         {/* PAYMENT BREAKDOWN */}
 
         <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 sm:p-6">
-
           <div className="flex items-center gap-2">
             <CreditCard size={20} className="text-blue-600 dark:text-blue-400" />
 
@@ -659,10 +659,8 @@ function ShopSales() {
           {paymentBreakdown.length > 0 ? (
             <>
               <div className="h-[230px] mt-3">
-
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-
                     <Pie
                       data={paymentBreakdown}
                       dataKey="revenue"
@@ -687,14 +685,11 @@ function ShopSales() {
                         formatPaymentMethod(String(label))
                       }
                     />
-
                   </PieChart>
                 </ResponsiveContainer>
-
               </div>
 
               <div className="space-y-4 mt-2">
-
                 {paymentBreakdown.map((item, index) => {
                   const percentage =
                     totalPaymentRevenue > 0
@@ -703,9 +698,7 @@ function ShopSales() {
 
                   return (
                     <div key={item.payment_method}>
-
                       <div className="flex items-center justify-between gap-3 mb-2">
-
                         <div className="flex items-center gap-2 min-w-0">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -728,7 +721,6 @@ function ShopSales() {
                             {percentage.toFixed(1)}%
                           </p>
                         </div>
-
                       </div>
 
                       <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
@@ -744,11 +736,9 @@ function ShopSales() {
                       <p className="text-xs text-gray-400 mt-1">
                         {formatNumber(item.transactions)} transactions
                       </p>
-
                     </div>
                   );
                 })}
-
               </div>
             </>
           ) : (
@@ -756,13 +746,11 @@ function ShopSales() {
               No payment data available.
             </div>
           )}
-
         </div>
 
         {/* SHOP PERFORMANCE */}
 
         <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 sm:p-6">
-
           <div className="flex items-center gap-2">
             <Store size={20} className="text-green-600 dark:text-green-400" />
 
@@ -778,14 +766,12 @@ function ShopSales() {
           {shopPerformance.length > 0 ? (
             <>
               <div className="h-[260px] mt-5">
-
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={shopPerformance}
                     layout="vertical"
                     margin={{ left: 10, right: 15 }}
                   >
-
                     <CartesianGrid
                       strokeDasharray="3 3"
                       horizontal={false}
@@ -831,20 +817,16 @@ function ShopSales() {
                       radius={[0, 5, 5, 0]}
                       barSize={22}
                     />
-
                   </BarChart>
                 </ResponsiveContainer>
-
               </div>
 
               <div className="mt-4 space-y-3">
-
                 {shopPerformance.map((shop) => (
                   <div
                     key={shop.shop_id}
                     className="flex items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-800 pb-3 last:border-0 last:pb-0"
                   >
-
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
                         {shop.shop_name}
@@ -858,10 +840,8 @@ function ShopSales() {
                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 shrink-0">
                       {formatCurrency(Number(shop.total_revenue))}
                     </p>
-
                   </div>
                 ))}
-
               </div>
             </>
           ) : (
@@ -869,17 +849,13 @@ function ShopSales() {
               No shop performance data available.
             </div>
           )}
-
         </div>
-
       </div>
 
       {/* TOP PRODUCTS */}
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
-
         <div className="p-5 sm:p-6 border-b border-gray-100 dark:border-gray-800">
-
           <div className="flex items-center gap-2">
             <ShoppingBag size={20} className="text-green-600 dark:text-green-400" />
 
@@ -891,16 +867,12 @@ function ShopSales() {
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             Best-performing products based on POS revenue
           </p>
-
         </div>
 
         {topProducts.length > 0 ? (
           <div className="overflow-x-auto">
-
             <table className="w-full text-left">
-
               <thead className="bg-gray-50 dark:bg-gray-800/70">
-
                 <tr>
                   <th className="px-5 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400">
                     Product
@@ -918,21 +890,16 @@ function ShopSales() {
                     Revenue
                   </th>
                 </tr>
-
               </thead>
 
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-
                 {topProducts.map((product, index) => (
                   <tr
                     key={product.product_id}
                     className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition"
                   >
-
                     <td className="px-5 py-4">
-
                       <div className="flex items-center gap-3 min-w-[170px]">
-
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-sm font-bold">
                           {index + 1}
                         </div>
@@ -946,9 +913,7 @@ function ShopSales() {
                             {product.product_code}
                           </p>
                         </div>
-
                       </div>
-
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap">
@@ -972,21 +937,16 @@ function ShopSales() {
                         {formatCurrency(Number(product.total_revenue))}
                       </span>
                     </td>
-
                   </tr>
                 ))}
-
               </tbody>
-
             </table>
-
           </div>
         ) : (
           <div className="py-12 text-center text-sm text-gray-400">
             No product sales recorded for this period.
           </div>
         )}
-
       </div>
 
       {/* FOOTER NOTICE */}
@@ -994,7 +954,6 @@ function ShopSales() {
       <p className="text-xs text-gray-400 dark:text-gray-500 text-center">
         Analytics include completed POS sales only. Daily shop reports and expenses are excluded.
       </p>
-
     </div>
   );
 }
