@@ -9,7 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 
-function SalesPersonDashboard() {
+function ShopAssistantDashboard() {
   const stats = [
     {
       title: "Today's Sales",
@@ -27,7 +27,7 @@ function SalesPersonDashboard() {
       title: "Available Products",
       value: "0",
       icon: Package,
-      description: "Products in your shop",
+      description: "Products available in your shop",
     },
     {
       title: "Customers",
@@ -37,21 +37,25 @@ function SalesPersonDashboard() {
     },
   ];
 
+  const goTo = (path: string) => {
+    window.location.href = path;
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Sales Dashboard
+            Shop Assistant Dashboard
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Welcome back! Here's an overview of your sales activities.
+            Welcome! Here's an overview of your shop activities.
           </p>
         </div>
 
         <button
-          onClick={() => window.location.href = "/sales/new"}
+          onClick={() => goTo("/sales/new")}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition"
         >
           <Plus size={18} />
@@ -71,9 +75,15 @@ function SalesPersonDashboard() {
             >
               <div className="flex items-center justify-between">
                 <div className="p-2.5 rounded-lg bg-green-50 dark:bg-green-900/20">
-                  <Icon className="text-green-600 dark:text-green-400" size={21} />
+                  <Icon
+                    className="text-green-600 dark:text-green-400"
+                    size={21}
+                  />
                 </div>
-                <ArrowUpRight className="text-gray-400" size={18} />
+                <ArrowUpRight
+                  className="text-gray-400 dark:text-gray-500"
+                  size={18}
+                />
               </div>
 
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
@@ -102,7 +112,7 @@ function SalesPersonDashboard() {
                 Recent Sales
               </h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Your latest transactions
+                Your latest shop transactions
               </p>
             </div>
 
@@ -110,9 +120,15 @@ function SalesPersonDashboard() {
           </div>
 
           <div className="text-center py-12">
-            <ShoppingCart className="mx-auto text-gray-300 dark:text-gray-700" size={36} />
+            <ShoppingCart
+              className="mx-auto text-gray-300 dark:text-gray-700"
+              size={36}
+            />
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
               No sales recorded yet.
+            </p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              Your recent transactions will appear here.
             </p>
           </div>
         </div>
@@ -125,7 +141,7 @@ function SalesPersonDashboard() {
 
           <div className="space-y-3">
             <button
-              onClick={() => window.location.href = "/sales/new"}
+              onClick={() => goTo("/sales/new")}
               className="w-full flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition text-left"
             >
               <ShoppingCart className="text-green-600" size={20} />
@@ -140,7 +156,7 @@ function SalesPersonDashboard() {
             </button>
 
             <button
-              onClick={() => window.location.href = "/shop-stock"}
+              onClick={() => goTo("/shop-stock")}
               className="w-full flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition text-left"
             >
               <Package className="text-blue-600" size={20} />
@@ -155,7 +171,7 @@ function SalesPersonDashboard() {
             </button>
 
             <button
-              onClick={() => window.location.href = "/customers"}
+              onClick={() => goTo("/customers")}
               className="w-full flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition text-left"
             >
               <Users className="text-purple-600" size={20} />
@@ -175,4 +191,4 @@ function SalesPersonDashboard() {
   );
 }
 
-export default SalesPersonDashboard;
+export default ShopAssistantDashboard;

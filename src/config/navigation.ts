@@ -1,3 +1,4 @@
+
 import type { UserRole } from "../types/auth";
 
 export interface NavigationItem {
@@ -8,6 +9,9 @@ export interface NavigationItem {
 }
 
 export const navigationByRole: Record<UserRole, NavigationItem[]> = {
+  // ==========================================
+  // ADMIN
+  // ==========================================
   "System Administrator": [
     {
       label: "Dashboard",
@@ -19,34 +23,37 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Farms",
       path: "/farms",
       icon: "warehouse",
-      section: "Farm Management",
+      section: "Business Management",
     },
     {
       label: "Users",
       path: "/users",
       icon: "users",
-      section: "Administration",
+      section: "System Administration",
     },
     {
       label: "Roles & Permissions",
       path: "/roles",
       icon: "shield-check",
-      section: "Administration",
+      section: "System Administration",
     },
     {
       label: "Reports",
       path: "/reports",
       icon: "chart-column",
-      section: "Reports & Analytics",
+      section: "Monitoring & Reports",
     },
     {
       label: "System Settings",
       path: "/settings",
       icon: "settings",
-      section: "Administration",
+      section: "System Administration",
     },
   ],
 
+  // ==========================================
+  // FARM OWNER
+  // ==========================================
   "Farm Owner": [
     {
       label: "Dashboard",
@@ -54,37 +61,54 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "layout-dashboard",
       section: "Overview",
     },
+
+    // Farm Management
     {
-      label: "Farms",
+      label: "My Farms",
       path: "/farms",
       icon: "warehouse",
       section: "Farm Management",
     },
-
     {
       label: "Employees",
       path: "/employees",
       icon: "users",
-      section: "Staff Management",
+      section: "Farm Management",
     },
     {
       label: "Cash Advances",
       path: "/employee-cash-advances",
       icon: "wallet",
-      section: "Staff Management",
+      section: "Farm Management",
+    },
+
+    // Production
+    {
+      label: "Livestock",
+      path: "/flocks",
+      icon: "bird",
+      section: "Farm Production",
+    },
+    {
+      label: "Vaccinations",
+      path: "/vaccinations",
+      icon: "syringe",
+      section: "Farm Production",
     },
     {
       label: "Collections",
       path: "/product-collections",
       icon: "package-check",
-      section: "Products Management",
+      section: "Farm Production",
     },
     {
       label: "Product Inventory",
       path: "/product-inventory",
       icon: "boxes",
-      section: "Products Management",
+      section: "Farm Production",
     },
+
+    // Shop Management
     {
       label: "Shops",
       path: "/shops",
@@ -94,7 +118,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       label: "Shop Sales",
       path: "/shop-sales",
-      icon: "dollarSign",
+      icon: "shoppingCart",
       section: "Shop Management",
     },
     {
@@ -104,26 +128,33 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       section: "Shop Management",
     },
 
-    /*
-{
-  label: "Livestock",
-  path: "/livestock",
-  icon: "paw-print",
-  section: "Livestock Management",
-},
-*/
+    // Inventory and Procurement
     {
-      label: "Livestocks",
-      path: "/flocks",
-      icon: "bird",
-      section: "Livestock Management",
+      label: "Inventory",
+      path: "/inventory",
+      icon: "boxes",
+      section: "Inventory & Procurement",
     },
     {
-      label: "Vaccinations",
-      path: "/vaccinations",
-      icon: "syringe",
-      section: "Livestock Health",
+      label: "Stock Receiving",
+      path: "/inventory/stock-receiving",
+      icon: "package-plus",
+      section: "Inventory & Procurement",
     },
+    {
+      label: "Stock Movements",
+      path: "/inventory/stock-movements",
+      icon: "arrow-left-right",
+      section: "Inventory & Procurement",
+    },
+    {
+      label: "Suppliers",
+      path: "/suppliers",
+      icon: "truck",
+      section: "Inventory & Procurement",
+    },
+
+    // Financial Management
     {
       label: "Finances",
       path: "/finances",
@@ -136,13 +167,158 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: "chart-column",
       section: "Finance & Reports",
     },
+
+    // Services
+    {
+      label: "Service Sales",
+      path: "/service-sales",
+      icon: "receipt",
+      section: "Services",
+    },
+
+    // Business Configuration
+    {
+      label: "Species",
+      path: "/species",
+      icon: "paw-print",
+      section: "Configurations",
+    },
+    {
+      label: "Products",
+      path: "/products",
+      icon: "package",
+      section: "Configurations",
+    },
+    {
+      label: "Inventory Categories",
+      path: "/inventory/categories",
+      icon: "folder-tree",
+      section: "Configurations",
+    },
+    {
+      label: "Master Inventory Items",
+      path: "/inventory/items",
+      icon: "package",
+      section: "Configurations",
+    },
+    {
+      label: "Service Categories",
+      path: "/services/categories",
+      icon: "folder-tree",
+      section: "Configurations",
+    },
+    {
+      label: "Services",
+      path: "/services",
+      icon: "folder-tree",
+      section: "Configurations",
+    },
+  ],
+
+  // ==========================================
+  // SHOP ASSISTANT
+  // ==========================================
+  "Shop Assistant": [
+    {
+      label: "Dashboard",
+      path: "/dashboard",
+      icon: "layout-dashboard",
+      section: "Overview",
+    },
+
+    {
+      label: "New Sale",
+      path: "/sales/new",
+      icon: "shopping-cart",
+      section: "Sales",
+    },
+    {
+      label: "Sales History",
+      path: "/sales",
+      icon: "receipt",
+      section: "Sales",
+    },
+    {
+      label: "Daily Shop Report",
+      path: "/my-sales-reports",
+      icon: "clipboard-check",
+      section: "Sales",
+    },
+
+    {
+      label: "Shop Stock",
+      path: "/shop-stock",
+      icon: "package",
+      section: "Shop Management",
+    },
+    {
+      label: "Customers",
+      path: "/customers",
+      icon: "users",
+      section: "Shop Management",
+    },
+  ],
+
+  // ==========================================
+  // FARM ASSISTANT
+  // ==========================================
+  "Farm Assistant": [
+    {
+      label: "Dashboard",
+      path: "/dashboard",
+      icon: "layout-dashboard",
+      section: "Overview",
+    },
+
+    {
+      label: "Livestock",
+      path: "/flocks",
+      icon: "bird",
+      section: "Farm Activities",
+    },
+    {
+      label: "Vaccinations",
+      path: "/vaccinations",
+      icon: "syringe",
+      section: "Farm Activities",
+    },
+    {
+      label: "Daily Activities",
+      path: "/activities",
+      icon: "clipboard-check",
+      section: "Farm Activities",
+    },
+    {
+      label: "Collections",
+      path: "/product-collections",
+      icon: "package-check",
+      section: "Production",
+    },
+  ],
+
+  // ==========================================
+  // OPERATIONS ASSISTANT
+  // ==========================================
+  "Operations Assistant": [
+    {
+      label: "Dashboard",
+      path: "/dashboard",
+      icon: "layout-dashboard",
+      section: "Overview",
+    },
+
     {
       label: "Inventory",
       path: "/inventory",
       icon: "boxes",
       section: "Inventory Management",
     },
-
+    {
+      label: "Product Inventory",
+      path: "/product-inventory",
+      icon: "package",
+      section: "Inventory Management",
+    },
     {
       label: "Stock Receiving",
       path: "/inventory/stock-receiving",
@@ -159,264 +335,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Suppliers",
       path: "/suppliers",
       icon: "truck",
-      section: "Inventory Management",
-    },
-    {
-      label: "Stock Reports",
-      path: "/reports",
-      icon: "chart-column",
-      section: "Reports & Analytics",
-    },
-    {
-      label: "Service Sales",
-      path: "/service-sales",
-      icon: "receipt",
-      section: "Services Management",
-    },
-    {
-      label: "Species",
-      path: "/species",
-      icon: "paw-print",
-      section: "Configuration",
-    },
-    {
-      label: "Products",
-      path: "/products",
-      icon: "package",
-      section: "Configuration",
-    },
-    {
-      label: "Inventory Categories",
-      path: "/inventory/categories",
-      icon: "folder-tree",
-      section: "Configuration",
-    },
-    {
-      label: "Master Inventory Items",
-      path: "/inventory/items",
-      icon: "package",
-      section: "Configuration",
-    },
-    {
-      label: "Service Categories",
-      path: "/services/categories",
-      icon: "folder-tree",
-      section: "Configuration",
-    },
-    {
-      label: "Services",
-      path: "/services",
-      icon: "folder-tree",
-      section: "Configuration",
-    },
-  ],
-
-  "Farm Manager": [
-    {
-      label: "Dashboard",
-      path: "/dashboard",
-      icon: "layout-dashboard",
-      section: "Overview",
-    },
-    {
-      label: "Livestock",
-      path: "/livestock",
-      icon: "paw-print",
-      section: "Livestock Management",
-    },
-    {
-      label: "Breeding",
-      path: "/breeding",
-      icon: "dna",
-      section: "Livestock Management",
-    },
-    {
-      label: "Health Records",
-      path: "/health",
-      icon: "heart-pulse",
-      section: "Livestock Management",
-    },
-    {
-      label: "Staff",
-      path: "/staff",
-      icon: "users",
-      section: "Farm Operations",
-    },
-    {
-      label: "Reports",
-      path: "/reports",
-      icon: "chart-column",
-      section: "Reports & Analytics",
-    },
-  ],
-
-  "Farm Supervisor": [
-    {
-      label: "Dashboard",
-      path: "/dashboard",
-      icon: "layout-dashboard",
-      section: "Overview",
-    },
-    {
-      label: "Livestock",
-      path: "/livestock",
-      icon: "paw-print",
-      section: "Livestock Management",
-    },
-    {
-      label: "Daily Activities",
-      path: "/activities",
-      icon: "clipboard-check",
-      section: "Farm Operations",
-    },
-    {
-      label: "Tasks",
-      path: "/tasks",
-      icon: "list-checks",
-      section: "Farm Operations",
-    },
-    {
-      label: "Health Records",
-      path: "/health",
-      icon: "heart-pulse",
-      section: "Livestock Management",
-    },
-  ],
-
-  "Farm Worker": [
-    {
-      label: "Dashboard",
-      path: "/dashboard",
-      icon: "layout-dashboard",
-      section: "Overview",
-    },
-    {
-      label: "My Tasks",
-      path: "/tasks",
-      icon: "list-checks",
-      section: "My Work",
-    },
-    {
-      label: "Daily Activities",
-      path: "/activities",
-      icon: "clipboard-check",
-      section: "My Work",
-    },
-    {
-      label: "My Livestock",
-      path: "/livestock",
-      icon: "paw-print",
-      section: "Livestock Management",
-    },
-  ],
-
-  Accountant: [
-    {
-      label: "Dashboard",
-      path: "/dashboard",
-      icon: "layout-dashboard",
-      section: "Overview",
-    },
-    {
-      label: "Income",
-      path: "/income",
-      icon: "trending-up",
-      section: "Financial Management",
-    },
-    {
-      label: "Expenses",
-      path: "/expenses",
-      icon: "trending-down",
-      section: "Financial Management",
-    },
-    {
-      label: "Transactions",
-      path: "/transactions",
-      icon: "receipt",
-      section: "Financial Management",
-    },
-    {
-      label: "Financial Reports",
-      path: "/reports",
-      icon: "chart-column",
-      section: "Reports & Analytics",
-    },
-  ],
-
-  Storekeeper: [
-    {
-      label: "Dashboard",
-      path: "/dashboard",
-      icon: "layout-dashboard",
-      section: "Overview",
-    },
-    {
-      label: "Inventory",
-      path: "/inventory",
-      icon: "boxes",
-      section: "Inventory Management",
-    },
-    {
-      label: "Inventory Categories",
-      path: "/inventory/categories",
-      icon: "folder-tree",
-      section: "Inventory Management",
-    },
-    {
-      label: "Stock Movements",
-      path: "/stock-movements",
-      icon: "arrow-left-right",
-      section: "Inventory Management",
-    },
-    {
-      label: "Suppliers",
-      path: "/suppliers",
-      icon: "truck",
-      section: "Inventory Management",
-    },
-    {
-      label: "Stock Reports",
-      path: "/reports",
-      icon: "chart-column",
-      section: "Reports & Analytics",
-    },
-  ],
-  "Sales Officer": [
-    {
-      label: "Dashboard",
-      path: "/dashboard",
-      icon: "layout-dashboard",
-      section: "Overview",
-    },
-    {
-      label: "New Sale",
-      path: "/sales/new",
-      icon: "shoppingCart",
-      section: "Sales Management",
-    },
-    {
-      label: "Sales History",
-      path: "/sales",
-      icon: "receipt",
-      section: "Sales Management",
-    },
-    {
-      label: "Daily Shop Reports",
-      path: "/my-sales-reports",
-      icon: "clipboard-check",
-      section: "Sales Management",
-    },
-    {
-      label: "Shop Stock",
-      path: "/shop-stock",
-      icon: "package",
-      section: "Shop Management",
-    },
-    {
-      label: "Customers",
-      path: "/customers",
-      icon: "users",
-      section: "Customer Management",
+      section: "Procurement",
     },
   ],
 };
