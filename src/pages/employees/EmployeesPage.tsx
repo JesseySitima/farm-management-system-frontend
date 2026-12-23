@@ -70,9 +70,8 @@ function EmployeesPage() {
   };
 
   const handleCreateSuccess = () => {
-    setShowCreateModal(false);
-    fetchEmployees();
-  };
+  fetchEmployees();
+};
 
   const handleEditSuccess = () => {
     setShowEditModal(false);

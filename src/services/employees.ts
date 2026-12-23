@@ -1,6 +1,10 @@
 
 import api from "./api";
 
+// ==========================================
+// TYPES
+// ==========================================
+
 export type EmploymentType =
   | "permanent"
   | "contract"
@@ -62,6 +66,10 @@ export interface Employee {
   employee_shops?: EmployeeShopAssignment[];
 }
 
+// ==========================================
+// CREATE EMPLOYEE DATA
+// ==========================================
+
 export interface CreateEmployeeData {
   first_name: string;
   last_name: string;
@@ -79,11 +87,35 @@ export interface CreateEmployeeData {
   termination_date?: string | null;
   basic_salary?: number | null;
   salary_currency?: string;
-  user_id?: string | null;
   notes?: string | null;
+
+  // Automatically create a login account.
+  create_user?: boolean;
+
+  // Selected system role for the new login account.
+  // Required by the backend when create_user is true.
+  role_id?: string;
 }
 
 export type UpdateEmployeeData = Partial<CreateEmployeeData>;
+
+// ==========================================
+// CREATED USER ACCOUNT
+// ==========================================
+
+export interface CreatedEmployeeUserAccount {
+  id: string;
+  email: string;
+  role_id: string;
+  role_name: string;
+  temporary_password: string;
+  must_change_password: boolean;
+}
+
+export interface CreateEmployeeResponse {
+  employee: Employee;
+  user_account: CreatedEmployeeUserAccount | null;
+}
 
 interface ApiResponse<T> {
   success: boolean;
@@ -91,7 +123,10 @@ interface ApiResponse<T> {
   data: T;
 }
 
-// GET EMPLOYEES BY STATUS AND SEARCH
+// ==========================================
+// GET EMPLOYEES
+// ==========================================
+
 export const getEmployees = async (
   status: EmployeeStatusFilter = "all",
   search?: string
@@ -109,12 +144,18 @@ export const getEmployees = async (
   return response.data.data;
 };
 
+// ==========================================
 // GET ACTIVE EMPLOYEES FOR DROPDOWNS
+// ==========================================
+
 export const getActiveEmployees = async (): Promise<Employee[]> => {
   return getEmployees("active");
 };
 
+// ==========================================
 // GET EMPLOYEE BY ID
+// ==========================================
+
 export const getEmployeeById = async (
   id: string
 ): Promise<Employee> => {
@@ -125,19 +166,30 @@ export const getEmployeeById = async (
   return response.data.data;
 };
 
+// ==========================================
 // CREATE EMPLOYEE
+// ==========================================
+
 export const createEmployee = async (
   employeeData: CreateEmployeeData
-): Promise<Employee> => {
-  const response = await api.post<ApiResponse<Employee>>(
-    "/employees",
-    employeeData
-  );
+): Promise<CreateEmployeeResponse> => {
+  const response = await api.post<{
+    success: boolean;
+    message: string;
+    data: Employee;
+    user_account: CreatedEmployeeUserAccount | null;
+  }>("/employees", employeeData);
 
-  return response.data.data;
+  return {
+    employee: response.data.data,
+    user_account: response.data.user_account ?? null,
+  };
 };
 
+// ==========================================
 // UPDATE EMPLOYEE
+// ==========================================
+
 export const updateEmployee = async (
   id: string,
   employeeData: UpdateEmployeeData
@@ -150,7 +202,10 @@ export const updateEmployee = async (
   return response.data.data;
 };
 
+// ==========================================
 // ASSIGN EMPLOYEE TO FARM
+// ==========================================
+
 export const assignEmployeeToFarm = async (
   employeeId: string,
   farmId: string,
@@ -167,7 +222,10 @@ export const assignEmployeeToFarm = async (
   return response.data.data;
 };
 
+// ==========================================
 // REMOVE EMPLOYEE FROM FARM
+// ==========================================
+
 export const removeEmployeeFromFarm = async (
   employeeId: string,
   farmId: string
@@ -177,7 +235,10 @@ export const removeEmployeeFromFarm = async (
   );
 };
 
+// ==========================================
 // ASSIGN EMPLOYEE TO SHOP
+// ==========================================
+
 export const assignEmployeeToShop = async (
   employeeId: string,
   shopId: string,
@@ -194,7 +255,10 @@ export const assignEmployeeToShop = async (
   return response.data.data;
 };
 
+// ==========================================
 // REMOVE EMPLOYEE FROM SHOP
+// ==========================================
+
 export const removeEmployeeFromShop = async (
   employeeId: string,
   shopId: string

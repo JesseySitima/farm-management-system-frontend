@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import {
   X,
   User,
@@ -11,18 +12,22 @@ import {
   UserRound,
   Loader2,
   Save,
-  AlertCircle,
   Wallet,
+  KeyRound,
+  ShieldCheck,
+  ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
   createEmployee,
   type CreateEmployeeData,
+  type CreatedEmployeeUserAccount,
 } from "../../../services/employees";
 
-import { getUsers, type SystemUser } from "../../../services/users";
+import { useRoles } from "../../../hooks/useRoles";
 import { formatNumberWithCommas } from "../../../utils/formatters";
+import EmployeeCredentialsModal from "./EmployeeCredentialsModal";
 
 interface CreateEmployeeModalProps {
   onClose: () => void;
@@ -51,46 +56,34 @@ const initialFormData: CreateEmployeeData = {
   hire_date: new Date().toISOString().split("T")[0],
   basic_salary: undefined,
   salary_currency: "MWK",
-  user_id: "",
   notes: "",
+  create_user: false,
+  role_id: "",
 };
 
 const CreateEmployeeModal = ({
   onClose,
   onSuccess,
 }: CreateEmployeeModalProps) => {
-  const [formData, setFormData] = useState<CreateEmployeeData>(initialFormData);
+  const [formData, setFormData] =
+    useState<CreateEmployeeData>(initialFormData);
+
   const [salaryDisplay, setSalaryDisplay] = useState("");
-  const [users, setUsers] = useState<SystemUser[]>([]);
-  const [loadingUsers, setLoadingUsers] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      setLoadingUsers(true);
+  const [createdAccount, setCreatedAccount] =
+    useState<CreatedEmployeeUserAccount | null>(null);
 
-      try {
-        const result = await getUsers({
-          page: 1,
-          limit: 100,
-        });
-
-        setUsers(result.users.filter((user) => user.is_active));
-      } catch (error) {
-        console.error("Failed to load system users:", error);
-        toast.error("Unable to load system users");
-      } finally {
-        setLoadingUsers(false);
-      }
-    };
-
-    fetchUsers();
-  }, []);
+  const {
+    roles,
+    loading: rolesLoading,
+    error: rolesError,
+  } = useRoles({ excludeSystemAdmin: true });
 
   const handleChange = (
     event: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
+    >
   ) => {
     const { name, value } = event.target;
 
@@ -105,7 +98,9 @@ const CreateEmployeeModal = ({
     }));
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     if (!formData.first_name.trim() || !formData.last_name.trim()) {
@@ -118,9 +113,22 @@ const CreateEmployeeModal = ({
       return;
     }
 
+    if (formData.create_user && !formData.email?.trim()) {
+      toast.error(
+        "An email address is required to create a login account"
+      );
+      return;
+    }
+
+    if (formData.create_user && !formData.role_id?.trim()) {
+      toast.error("Please select a system role for this employee");
+      return;
+    }
+
     if (
       formData.basic_salary != null &&
-      (!Number.isFinite(formData.basic_salary) || formData.basic_salary < 0)
+      (!Number.isFinite(formData.basic_salary) ||
+        formData.basic_salary < 0)
     ) {
       toast.error("Please enter a valid salary amount");
       return;
@@ -138,29 +146,60 @@ const CreateEmployeeModal = ({
       job_title: formData.job_title?.trim() || undefined,
       notes: formData.notes?.trim() || undefined,
       date_of_birth: formData.date_of_birth || undefined,
-      user_id: formData.user_id || undefined,
       basic_salary: formData.basic_salary,
       salary_currency: formData.salary_currency || "MWK",
+      create_user: Boolean(formData.create_user),
+      role_id: formData.create_user ? formData.role_id : undefined,
     };
 
     setSubmitting(true);
 
     try {
-      await createEmployee(payload);
+      const result = await createEmployee(payload);
 
-      toast.success("Employee registered successfully");
+      // Refresh the employee list without closing this modal.
       onSuccess();
-      onClose();
+
+      if (result.user_account) {
+        // Replace the registration form with the credentials modal.
+        setCreatedAccount(result.user_account);
+
+        toast.success(
+          "Employee and login account created successfully"
+        );
+      } else {
+        toast.success("Employee registered successfully");
+        onClose();
+      }
     } catch (error: any) {
       console.error("Failed to create employee:", error);
 
       toast.error(
-        error?.response?.data?.message || "Failed to register employee",
+        error?.response?.data?.message ||
+          "Failed to register employee"
       );
     } finally {
       setSubmitting(false);
     }
   };
+
+  // ==========================================
+  // SUCCESSFUL ACCOUNT CREATION
+  // ==========================================
+
+  if (createdAccount) {
+    return (
+      <EmployeeCredentialsModal
+        account={createdAccount}
+        employeeName={`${formData.first_name} ${formData.last_name}`}
+        onClose={onClose}
+      />
+    );
+  }
+
+  // ==========================================
+  // EMPLOYEE REGISTRATION FORM
+  // ==========================================
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm">
@@ -193,7 +232,10 @@ const CreateEmployeeModal = ({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto px-6 py-6">
+        <form
+          onSubmit={handleSubmit}
+          className="overflow-y-auto px-6 py-6"
+        >
           <div className="space-y-8">
             {/* Personal Information */}
             <section>
@@ -290,8 +332,15 @@ const CreateEmployeeModal = ({
                       onChange={handleChange}
                       className={`${inputClass} pl-9`}
                       placeholder="employee@example.com"
+                      required={Boolean(formData.create_user)}
                     />
                   </div>
+
+                  {formData.create_user && (
+                    <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+                      Email is required when creating a login account.
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -439,7 +488,7 @@ const CreateEmployeeModal = ({
                       value={salaryDisplay}
                       onChange={(event) => {
                         const formatted = formatNumberWithCommas(
-                          event.target.value,
+                          event.target.value
                         );
 
                         setSalaryDisplay(formatted);
@@ -483,10 +532,10 @@ const CreateEmployeeModal = ({
               </div>
             </section>
 
-            {/* Optional System Account */}
+            {/* System Account */}
             <section>
               <div className="mb-4 flex items-center gap-2">
-                <UserRound size={18} className="text-green-600" />
+                <KeyRound size={18} className="text-green-600" />
                 <h3 className="font-semibold text-gray-900 dark:text-white">
                   System Account
                   <span className="ml-2 text-xs font-normal text-gray-400">
@@ -496,44 +545,128 @@ const CreateEmployeeModal = ({
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/40">
-                <label className={labelClass}>Link Existing User Account</label>
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(formData.create_user)}
+                    onChange={(event) =>
+                      setFormData((previous) => ({
+                        ...previous,
+                        create_user: event.target.checked,
+                        role_id: event.target.checked
+                          ? previous.role_id
+                          : "",
+                      }))
+                    }
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-green-600 accent-green-600 focus:ring-green-500"
+                  />
 
-                <select
-                  name="user_id"
-                  value={formData.user_id || ""}
-                  onChange={handleChange}
-                  className={inputClass}
-                  disabled={loadingUsers}
-                >
-                  <option value="">
-                    {loadingUsers
-                      ? "Loading system users..."
-                      : "No system account"}
-                  </option>
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-900 dark:text-white">
+                      Automatically create a login account
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                      Create system access for this employee using their
+                      email address and a generated temporary password.
+                    </span>
+                  </span>
+                </label>
 
-                  {users.map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.first_name} {user.last_name} — {user.email}
-                    </option>
-                  ))}
-                </select>
+                {formData.create_user && (
+                  <div className="mt-4 space-y-4">
+                    {/* Role Selection */}
+                    <div>
+                      <label className={labelClass}>
+                        System Role{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
 
-                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                  Link an existing login account if this employee needs access
-                  to the system. You can also register employees without login
-                  accounts.
-                </p>
+                      <div className="relative">
+                        <select
+                          name="role_id"
+                          value={formData.role_id || ""}
+                          onChange={handleChange}
+                          className={`${inputClass} appearance-none pr-10`}
+                          required
+                          disabled={rolesLoading || roles.length === 0}
+                        >
+                          <option value="">
+                            {rolesLoading
+                              ? "Loading available roles..."
+                              : roles.length === 0
+                                ? "No roles available"
+                                : "Select a system role"}
+                          </option>
 
-                {!loadingUsers && users.length === 0 && (
-                  <div className="mt-3 flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400">
-                    <AlertCircle size={15} className="mt-0.5 shrink-0" />
-                    No active system users were found.
+                          {roles.map((role) => (
+                            <option key={role.id} value={role.id}>
+                              {role.name}
+                            </option>
+                          ))}
+                        </select>
+
+                        <ChevronDown
+                          size={17}
+                          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        />
+                      </div>
+
+                      {rolesLoading && (
+                        <p className="mt-2 flex items-center gap-2 text-xs text-gray-500">
+                          <Loader2 size={13} className="animate-spin" />
+                          Loading roles...
+                        </p>
+                      )}
+
+                      {rolesError && (
+                        <p className="mt-2 text-xs text-red-600 dark:text-red-400">
+                          {rolesError}
+                        </p>
+                      )}
+
+                      {!rolesLoading &&
+                        !rolesError &&
+                        roles.length === 0 && (
+                          <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                            No active roles are available for assignment.
+                          </p>
+                        )}
+                    </div>
+
+                    <div className="rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-900/60 dark:bg-green-900/20">
+                      <div className="flex items-start gap-2">
+                        <ShieldCheck
+                          size={17}
+                          className="mt-0.5 shrink-0 text-green-700 dark:text-green-400"
+                        />
+
+                        <div className="text-xs leading-relaxed text-green-800 dark:text-green-300">
+                          <p className="font-semibold">
+                            Role-based system access
+                          </p>
+                          <p className="mt-1">
+                            The employee will receive the permissions
+                            associated with the selected role. A temporary
+                            password will be generated and displayed
+                            after registration. They must change it on
+                            their first login.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
+                )}
+
+                {!formData.create_user && (
+                  <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                    The employee will be registered without system login
+                    access. You can create an account separately later.
+                  </p>
                 )}
               </div>
             </section>
 
-            {/* Notes */}
+            {/* Additional Notes */}
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <CreditCard size={18} className="text-green-600" />
@@ -566,7 +699,11 @@ const CreateEmployeeModal = ({
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={
+                submitting ||
+                (Boolean(formData.create_user) &&
+                  (rolesLoading || roles.length === 0))
+              }
               className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
