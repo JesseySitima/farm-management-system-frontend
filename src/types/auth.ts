@@ -14,6 +14,7 @@ export interface User {
   phone: string;
   role_id: string;
   role_name: UserRole;
+  must_change_password: boolean;
 }
 
 export interface AuthData {

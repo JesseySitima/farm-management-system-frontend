@@ -1,5 +1,13 @@
+
 import { useState } from "react";
-import { Eye, EyeOff, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  ArrowRight,
+  Loader2,
+} from "lucide-react";
 import { login } from "../../services/auth";
 
 function Login() {
@@ -19,16 +27,26 @@ function Login() {
       const response = await login(email, password);
 
       if (response.success) {
-        sessionStorage.setItem("access_token", response.data.token);
-        sessionStorage.setItem("user", JSON.stringify(response.data.user));
+        const { token, user } = response.data;
 
+        // Save authentication details
+        sessionStorage.setItem("access_token", token);
+        sessionStorage.setItem("user", JSON.stringify(user));
+
+        // Force first-time users to change their temporary password
+        if (user.must_change_password) {
+          window.location.href = "/change-password";
+          return;
+        }
+
+        // Normal login
         window.location.href = "/dashboard";
       } else {
         setError(response.message || "Login failed");
       }
     } catch (err: any) {
       setError(
-        err.response?.data?.message || "Unable to connect to the server.",
+        err.response?.data?.message || "Unable to connect to the server."
       );
     } finally {
       setLoading(false);
@@ -45,17 +63,18 @@ function Login() {
         }}
       />
 
-      {/* Atmospheric Overlays Tuned to #028619 */}
+      {/* Atmospheric Overlays */}
       <div className="fixed inset-0 bg-gradient-to-br from-[#021a06]/90 via-[#04240a]/75 to-neutral-950/95" />
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_top_right,rgba(2,134,25,0.28),transparent_55%)]" />
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(2,134,25,0.20),transparent_50%)]" />
 
       {/* Main Responsive Layout */}
       <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col justify-between px-4 py-6 sm:px-8 sm:py-10 lg:flex-row lg:items-center lg:px-12">
+
         {/* Left Brand Section */}
         <div className="flex flex-col items-center justify-center text-center lg:min-h-[600px] lg:w-1/2 lg:pr-12">
-          {/* Brand Identity */}
           <div className="flex flex-col items-center">
+
             {/* Company Logo */}
             <div className="h-36 w-36 sm:h-48 sm:w-48 md:h-56 md:w-56 lg:h-[380px] lg:w-[380px]">
               <img
@@ -77,22 +96,26 @@ function Login() {
             </div>
           </div>
         </div>
+
         {/* Right Frosted Glass Login Card */}
         <div className="my-auto flex w-full justify-center py-6 sm:py-8 lg:w-1/2 lg:justify-end lg:py-0">
           <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/75 p-6 shadow-2xl shadow-black/70 backdrop-blur-2xl sm:p-10">
+
             {/* Top Brand Accent Bar */}
             <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#028619] via-[#22c55e] to-[#028619]" />
 
-            {/* Card Header with Centered Logo Badge for Small Screens */}
+            {/* Card Header */}
             <div className="mb-7 text-center sm:text-left">
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Welcome back
               </h2>
+
               <p className="mt-1.5 text-sm text-neutral-300/80">
                 Sign in to access your farm management system.
               </p>
             </div>
 
+            {/* Error Message */}
             {error && (
               <div
                 role="alert"
@@ -103,7 +126,9 @@ function Login() {
               </div>
             )}
 
+            {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
+
               {/* Email Input */}
               <div>
                 <label
@@ -112,19 +137,23 @@ function Login() {
                 >
                   Email address
                 </label>
+
                 <div className="group relative">
                   <Mail
                     size={18}
                     className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-400 transition-colors group-focus-within:text-[#22c55e]"
                   />
+
                   <input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
+                    autoComplete="email"
                     required
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3.5 pr-4 pl-11 text-sm text-white transition-all outline-none placeholder:text-neutral-500 focus:border-[#028619] focus:bg-white/[0.1] focus:ring-4 focus:ring-[#028619]/30"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3.5 pr-4 pl-11 text-sm text-white transition-all outline-none placeholder:text-neutral-500 focus:border-[#028619] focus:bg-white/[0.1] focus:ring-4 focus:ring-[#028619]/30 disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -145,14 +174,17 @@ function Login() {
                     size={18}
                     className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-400 transition-colors group-focus-within:text-[#22c55e]"
                   />
+
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
+                    autoComplete="current-password"
                     required
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3.5 pr-12 pl-11 text-sm text-white transition-all outline-none placeholder:text-neutral-500 focus:border-[#028619] focus:bg-white/[0.1] focus:ring-4 focus:ring-[#028619]/30"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3.5 pr-12 pl-11 text-sm text-white transition-all outline-none placeholder:text-neutral-500 focus:border-[#028619] focus:bg-white/[0.1] focus:ring-4 focus:ring-[#028619]/30 disabled:opacity-60"
                   />
 
                   <button
@@ -163,12 +195,16 @@ function Login() {
                     }
                     className="absolute top-1/2 right-3.5 -translate-y-1/2 rounded-lg p-1.5 text-neutral-400 transition hover:bg-white/10 hover:text-white"
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
                   </button>
                 </div>
               </div>
 
-              {/* Submit Button in Client Primary #028619 */}
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
@@ -191,6 +227,7 @@ function Login() {
               </button>
             </form>
 
+            {/* Footer */}
             <div className="mt-8 border-t border-white/10 pt-5 text-center">
               <p className="text-xs text-neutral-400">
                 © {new Date().getFullYear()} Farm Management System. All rights
